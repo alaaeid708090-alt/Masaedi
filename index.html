@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعدي</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--tx:#1c2321;--mu:#6b7772;--ac:#0f766e;--bd:#e1e5e2}
+@media (prefers-color-scheme:dark){:root{--bg:#111514;--card:#1b211f;--tx:#e8ece9;--mu:#93a09a;--ac:#2dd4bf;--bd:#2b3330}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:70px}
+header{padding:16px;font-size:20px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:10px 12px;padding:14px}
+h3{margin:0 0 10px;font-size:16px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac)}
+button,select,input[type=text]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+button.p{background:var(--ac);color:#fff;border:0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:14px 0;color:var(--mu)}
+nav button.on{color:var(--ac);font-weight:700}
+.tab{display:none}.tab.on{display:block}
+#ayat{font-family:"Amiri","Traditional Arabic",serif;font-size:24px;line-height:2.2;text-align:justify}
+.n{font-size:14px;color:var(--ac);margin:0 4px}
+.big{font-size:28px;font-weight:700;color:var(--ac)}
+.del{border:0;background:none;color:var(--mu)}
+.cnt{display:flex;gap:14px;align-items:center;justify-content:center}
+.cnt b{font-size:30px;min-width:40px;text-align:center}
+</style>
+</head>
+<body>
+<header>مساعدي</header>
+
+<section class="tab on" id="t-day">
+  <div class="card">
+    <div class="mu">الصلاة القادمة</div>
+    <div class="big" id="next">...</div>
+    <div class="mu" id="left"></div>
+  </div>
+  <div class="card">
+    <h3>صلوات اليوم</h3>
+    <div id="prayers"></div>
+    <div class="mu" id="locmsg"></div>
+    <button id="loc" style="margin-top:8px">تحديث الموقع</button>
+  </div>
+</section>
+
+<section class="tab" id="t-quran">
+  <div class="card">
+    <h3>حفظ اليوم (عدد الصفحات)</h3>
+    <div class="cnt"><button id="m">−</button><b id="pg">0</b><button id="pl" class="p">+</button></div>
+  </div>
+  <div class="card">
+    <select id="sur" style="width:100%"><option>جارٍ التحميل...</option></select>
+    <div id="ayat" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section class="tab" id="t-tasks">
+  <div class="card">
+    <div style="display:flex;gap:8px">
+      <input type="text" id="ti" placeholder="مهمة أو عادة جديدة" style="flex:1">
+      <button class="p" id="ta">إضافة</button>
+    </div>
+    <div id="tl" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<nav>
+  <button class="on" data-t="day">اليوم</button>
+  <button data-t="quran">القرآن</button>
+  <button data-t="tasks">المهام</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const day=()=>new Date().toLocaleDateString('en-CA');
+const NAMES=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+
+// Tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));
+});
+
+// Prayers
+let times=null;
+function renderPrayers(){
+  const done=load('done:'+day(),[0,0,0,0,0]);
+  $('#prayers').innerHTML=NAMES.map((n,i)=>
+    `<div class="row"><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}> ${n[1]}</label><span class="mu">${times?times[n[0]]:'--:--'}</span></div>`).join('');
+  document.querySelectorAll('#prayers input').forEach(c=>c.onchange=()=>{
+    done[c.dataset.i]=c.checked?1:0;save('done:'+day(),done)});
+}
+function tick(){
+  if(!times){return}
+  const now=new Date();
+  let nx=null;
+  for(const n of NAMES){
+    const [h,m]=times[n[0]].split(':').map(Number);
+    const d=new Date();d.setHours(h,m,0,0);
+    if(d>now){nx={n:n[1],d};break}
+  }
+  if(!nx){
+    const [h,m]=times.Fajr.split(':').map(Number);
+    const d=new Date();d.setDate(d.getDate()+1);d.setHours(h,m,0,0);nx={n:'الفجر',d};
+  }
+  const diff=Math.round((nx.d-now)/60000);
+  $('#next').textContent=nx.n;
+  $('#left').textContent='بعد '+Math.floor(diff/60)+' ساعة و '+(diff%60)+' دقيقة';
+}
+async function fetchTimes(lat,lon){
+  const d=new Date();
+  const ds=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+  try{
+    const r=await fetch(`https://api.aladhan.com/v1/timings/${ds}?latitude=${lat}&longitude=${lon}&method=5`);
+    const j=await r.json();
+    times=j.data.timings;
+    save('times',{day:day(),t:times});
+    $('#locmsg').textContent='';
+  }catch(e){
+    $('#locmsg').textContent='تعذّر جلب المواقيت (تحقق من الإنترنت)';
+  }
+  renderPrayers();tick();
+}
+function getLoc(force){
+  const c=load('coords',null);
+  if(c&&!force){fetchTimes(c.lat,c.lon);return}
+  if(!navigator.geolocation){$('#locmsg').textContent='المتصفح لا يدعم تحديد الموقع';return}
+  navigator.geolocation.getCurrentPosition(p=>{
+    const c={lat:p.coords.latitude,lon:p.coords.longitude};save('coords',c);fetchTimes(c.lat,c.lon);
+  },()=>{$('#locmsg').textContent='اسمح للمتصفح بالوصول إلى الموقع'});
+}
+$('#loc').onclick=()=>getLoc(true);
+const cached=load('times',null);
+if(cached&&cached.day===day()){times=cached.t}
+renderPrayers();tick();
+if(!times)getLoc(false);
+setInterval(tick,30000);
+
+// Quran
+function renderPg(){$('#pg').textContent=load('pages:'+day(),0)}
+$('#pl').onclick=()=>{save('pages:'+day(),load('pages:'+day(),0)+1);renderPg()};
+$('#m').onclick=()=>{save('pages:'+day(),Math.max(0,load('pages:'+day(),0)-1));renderPg()};
+renderPg();
+async function loadSurahs(){
+  try{
+    const r=await fetch('https://api.alquran.cloud/v1/surah');
+    const j=await r.json();
+    $('#sur').innerHTML='<option value="">اختر سورة</option>'+j.data.map(s=>`<option value="${s.number}">${s.number}. ${s.name}</option>`).join('');
+  }catch(e){$('#sur').innerHTML='<option>تعذّر التحميل</option>'}
+}
+$('#sur').onchange=async e=>{
+  if(!e.target.value)return;
+  $('#ayat').textContent='جارٍ التحميل...';
+  try{
+    const r=await fetch('https://api.alquran.cloud/v1/surah/'+e.target.value+'/quran-uthmani');
+    const j=await r.json();
+    $('#ayat').innerHTML=j.data.ayahs.map(a=>a.text+'<span class="n">﴿'+a.numberInSurah+'﴾</span>').join(' ');
+  }catch(err){$('#ayat').textContent='تعذّر التحميل'}
+};
+loadSurahs();
+
+// Tasks
+let tasks=load('tasks',[]);
+function renderTasks(){
+  $('#tl').innerHTML=tasks.map((t,i)=>
+    `<div class="row"><label><input type="checkbox" data-i="${i}" ${t.d===day()?'checked':''}> <span>${t.x.replace(/</g,'&lt;')}</span></label><button class="del" data-d="${i}">✕</button></div>`).join('')||'<div class="mu" style="padding:10px 0">لا مهام بعد</div>';
+  document.querySelectorAll('#tl input').forEach(c=>c.onchange=()=>{
+    tasks[c.dataset.i].d=c.checked?day():'';save('tasks',tasks)});
+  document.querySelectorAll('#tl .del').forEach(b=>b.onclick=()=>{
+    tasks.splice(b.dataset.d,1);save('tasks',tasks);renderTasks()});
+}
+$('#ta').onclick=()=>{
+  const v=$('#ti').value.trim();if(!v)return;
+  tasks.push({x:v,d:''});save('tasks',tasks);$('#ti').value='';renderTasks();
+};
+renderTasks();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
