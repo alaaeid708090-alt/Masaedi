@@ -54,6 +54,12 @@ button.on2{background:var(--ac);color:#fff;border:0}
 .w{flex:none}
 .flow{text-align:justify;line-height:2.4}
 .mush{padding:12px 8px}
+.ctl{flex-wrap:wrap}
+body.fsm{padding-bottom:0}
+body.fsm header,body.fsm nav,body.fsm #t-quran>.card:not(.mush){display:none}
+body.fsm .mush{margin:0;border-radius:0;border-width:0 0 2px 0}
+body.fsm .ctl{bottom:6px;margin:6px 8px}
+body.fsm .ln{line-height:1.85}
 </style>
 </head>
 <body>
@@ -91,6 +97,7 @@ button.on2{background:var(--ac);color:#fff;border:0}
     <button id="pp" class="p">▶ استماع</button>
     <button id="hm">وضع الحفظ</button>
     <button id="nx">التالية</button>
+    <button id="fz" title="ملء الشاشة">⛶</button>
   </div>
   <div class="card">
     <div class="row"><span>القارئ</span>
@@ -219,9 +226,10 @@ function stopAudio(){
 }
 function fit(){
   const box=$('#ayat');if(!box||box.offsetParent===null)return;
-  let f=fs;box.style.fontSize=f+'px';
+  const full=document.body.classList.contains('fsm');
+  let f=full?40:fs;box.style.fontSize=f+'px';
   const lines=[].slice.call(box.querySelectorAll('.ln'));
-  while(f>12&&lines.some(l=>l.scrollWidth>l.clientWidth+1)){f--;box.style.fontSize=f+'px'}
+  while(f>12&&(lines.some(l=>l.scrollWidth>l.clientWidth+1)||(full&&box.scrollHeight>window.innerHeight-110))){f--;box.style.fontSize=f+'px'}
 }
 function renderM(vs,fk){
   const lines={};
@@ -311,6 +319,17 @@ $('#hm').onclick=()=>{
   hideMode=!hideMode;$('#hm').classList.toggle('on2',hideMode);
   document.querySelectorAll('.ay').forEach(e=>e.classList.toggle('hid',hideMode));
 };
+function setFull(on){
+  document.body.classList.toggle('fsm',on);
+  $('#fz').textContent=on?'✕':'⛶';
+  try{
+    if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+    if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  }catch(e){}
+  window.scrollTo(0,0);setTimeout(fit,100);
+}
+$('#fz').onclick=()=>setFull(!document.body.classList.contains('fsm'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fsm'))setFull(false)});
 $('#fp').onclick=()=>{fs=Math.min(40,fs+2);save('qfs',fs);fit()};
 $('#fm').onclick=()=>{fs=Math.max(16,fs-2);save('qfs',fs);fit()};
 $('#rc').value=rec;
