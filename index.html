@@ -48,6 +48,12 @@ nav button.on{color:var(--ac);font-weight:700}
 .ctl button{padding:10px 12px;font-size:14px}
 button.on2{background:var(--ac);color:#fff;border:0}
 .sr{cursor:pointer;gap:8px}
+
+.ln{display:flex;justify-content:space-between;white-space:nowrap;line-height:2.2}
+.ln.sp{justify-content:center;gap:.4em}
+.w{flex:none}
+.flow{text-align:justify;line-height:2.4}
+.mush{padding:12px 8px}
 </style>
 </head>
 <body>
@@ -184,7 +190,10 @@ const AR='٠١٢٣٤٥٦٧٨٩';
 const toAr=n=>String(n).replace(/\d/g,d=>AR[d]);
 const toEn=x=>x.replace(/[٠-٩]/g,d=>AR.indexOf(d));
 let qp=load('qpage',1),cur=[],hideMode=false,playing=false,qi=0,fs=load('qfs',26),rec=load('qrec','ar.alafasy');
+let SUR=load('surahs',null);
 const cache={},audio=new Audio();
+const sname=n=>{const x=SUR&&SUR.find(y=>y.n==n);return x?x.t:'سورة '+toAr(n)};
+const scount=n=>{const x=SUR&&SUR.find(y=>y.n==n);return x&&x.c?x.c:0};
 function renderPg(){$('#pg').textContent=load('pages:'+day(),0)}
 $('#pl').onclick=()=>{save('pages:'+day(),load('pages:'+day(),0)+1);renderPg()};
 $('#m').onclick=()=>{save('pages:'+day(),Math.max(0,load('pages:'+day(),0)-1));renderPg()};
@@ -192,43 +201,95 @@ renderPg();
 
 async function getPage(n){
   if(cache[n])return cache[n];
-  const r=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani');
-  const j=await r.json();cache[n]=j.data.ayahs;return cache[n];
+  try{
+    const r=await fetch('https://api.quran.com/api/v4/verses/by_page/'+n+'?words=true&word_fields=text_uthmani,line_number&fields=juz_number&per_page=50');
+    const j=await r.json();
+    if(!j.verses||!j.verses.length)throw 0;
+    cache[n]={mode:'m',v:j.verses};
+  }catch(e){
+    const r=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani');
+    const j=await r.json();
+    cache[n]={mode:'f',v:j.data.ayahs};
+  }
+  return cache[n];
 }
 function stopAudio(){
   audio.pause();playing=false;$('#pp').textContent='▶ استماع';
   document.querySelectorAll('.ay.pl').forEach(e=>e.classList.remove('pl'));
 }
-function render(ay,f){
+function fit(){
+  const box=$('#ayat');if(!box||box.offsetParent===null)return;
+  let f=fs;box.style.fontSize=f+'px';
+  const lines=[].slice.call(box.querySelectorAll('.ln'));
+  while(f>12&&lines.some(l=>l.scrollWidth>l.clientWidth+1)){f--;box.style.fontSize=f+'px'}
+}
+function renderM(vs,fk){
+  const lines={};
+  vs.forEach(v=>{
+    const p=v.verse_key.split(':').map(Number);
+    v.words.forEach(w=>{(lines[w.line_number]=lines[w.line_number]||[]).push({w:w,k:v.verse_key,sn:p[0],vn:p[1],end:w.char_type_name==='end'})});
+  });
   let h='';
-  ay.forEach((a,i)=>{
-    let t=a.text;const sn=a.surah.number;
+  Object.keys(lines).map(Number).sort((a,b)=>a-b).forEach(L=>{
+    const ws=lines[L],first=ws[0],last=ws[ws.length-1];
+    if(first.vn===1&&first.w.position===1){
+      h+='<div class="sh">'+sname(first.sn)+'</div>';
+      if(first.sn!==1&&first.sn!==9)h+='<div class="bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+    }
+    const short=qp<=2||(last.end&&scount(last.sn)&&last.vn===scount(last.sn));
+    h+='<div class="ln'+(short?' sp':'')+'">'+ws.map(o=>'<span class="ay w'+(hideMode?' hid':'')+(fk===o.k?' fc':'')+'" data-k="'+o.k+'">'+(o.end?'<span class="n">﴿'+toAr(o.vn)+'﴾</span>':'<span class="t">'+o.w.text_uthmani+'</span>')+'</span>').join('')+'</div>';
+  });
+  $('#ayat').className='';
+  $('#ayat').innerHTML=h;
+}
+function renderF(ay,fk){
+  let h='';
+  ay.forEach(a=>{
+    let t=a.text;const sn=a.surah.number,k=sn+':'+a.numberInSurah;
     if(a.numberInSurah===1){
       h+='<div class="sh">'+a.surah.name+'</div>';
       if(sn!==1&&sn!==9){h+='<div class="bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';t=t.split(' ').slice(4).join(' ')}
     }
-    h+='<span class="ay'+(hideMode?' hid':'')+(f&&f.s===sn&&f.a===a.numberInSurah?' fc':'')+'" data-i="'+i+'"><span class="t">'+t+'</span> <span class="n">﴿'+toAr(a.numberInSurah)+'﴾</span></span> ';
+    h+='<span class="ay'+(hideMode?' hid':'')+(fk===k?' fc':'')+'" data-k="'+k+'"><span class="t">'+t+'</span> <span class="n">﴿'+toAr(a.numberInSurah)+'﴾</span></span> ';
   });
+  $('#ayat').className='flow';
   $('#ayat').innerHTML=h;
-  $('#ayat').style.fontSize=fs+'px';
+}
+function render(d,f){
+  const fk=f?f.s+':'+f.a:null;
+  if(d.mode==='m'){
+    cur=d.v.map(v=>({number:v.id,key:v.verse_key}));
+    renderM(d.v,fk);
+  }else{
+    cur=d.v.map(a=>({number:a.number,key:a.surah.number+':'+a.numberInSurah}));
+    renderF(d.v,fk);
+  }
+  const juz=d.mode==='m'?d.v[0].juz_number:d.v[0].juz;
   $('#mp').textContent='صفحة '+toAr(qp);
-  $('#mj').textContent='الجزء '+toAr(ay[0].juz);
+  $('#mj').textContent=juz?'الجزء '+toAr(juz):'';
+  $('#ayat').style.fontSize=fs+'px';
+  fit();
   const fe=document.querySelector('.ay.fc');if(fe)fe.scrollIntoView({block:'center'});
-  document.querySelectorAll('.ay').forEach(e=>e.onclick=()=>{
-    if(hideMode)e.classList.toggle('hid');else playFrom(+e.dataset.i);
-  });
+  document.querySelectorAll('.ay').forEach(e=>e.onclick=()=>tap(e.dataset.k));
+}
+function tap(k){
+  const els=document.querySelectorAll('.ay[data-k="'+k+'"]');
+  if(!els.length)return;
+  if(hideMode){const h=els[0].classList.contains('hid');els.forEach(e=>e.classList.toggle('hid',!h))}
+  else{const i=cur.findIndex(v=>v.key===k);if(i>=0)playFrom(i)}
 }
 async function showPage(n,f){
   n=Math.min(604,Math.max(1,n));qp=n;$('#res').innerHTML='';save('qpage',n);stopAudio();
   $('#ayat').textContent='جارٍ التحميل...';
-  try{cur=await getPage(n);render(cur,f);if(n<604)getPage(n+1).catch(()=>{})}
+  try{const d=await getPage(n);render(d,f);if(n<604)getPage(n+1).catch(()=>{})}
   catch(e){$('#ayat').textContent='تعذّر التحميل، تحقق من الإنترنت'}
 }
 function playFrom(i){
   qi=i;
   document.querySelectorAll('.ay.pl').forEach(e=>e.classList.remove('pl'));
-  const el=document.querySelector('.ay[data-i="'+i+'"]');
-  if(el){el.classList.add('pl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  const els=document.querySelectorAll('.ay[data-k="'+cur[i].key+'"]');
+  els.forEach(e=>e.classList.add('pl'));
+  if(els[0])els[0].scrollIntoView({block:'center',behavior:'smooth'});
   audio.src='https://cdn.islamic.network/quran/audio/128/'+rec+'/'+cur[i].number+'.mp3';
   audio.play().catch(()=>{});
   playing=true;$('#pp').textContent='⏸ إيقاف';
@@ -250,10 +311,21 @@ $('#hm').onclick=()=>{
   hideMode=!hideMode;$('#hm').classList.toggle('on2',hideMode);
   document.querySelectorAll('.ay').forEach(e=>e.classList.toggle('hid',hideMode));
 };
-$('#fp').onclick=()=>{fs=Math.min(40,fs+2);save('qfs',fs);$('#ayat').style.fontSize=fs+'px'};
-$('#fm').onclick=()=>{fs=Math.max(16,fs-2);save('qfs',fs);$('#ayat').style.fontSize=fs+'px'};
+$('#fp').onclick=()=>{fs=Math.min(40,fs+2);save('qfs',fs);fit()};
+$('#fm').onclick=()=>{fs=Math.max(16,fs-2);save('qfs',fs);fit()};
 $('#rc').value=rec;
 $('#rc').onchange=e=>{rec=e.target.value;save('qrec',rec)};
+// swipe: right = next page, left = previous (like an Arabic book)
+let tx=0,ty=0;const mb=document.querySelector('.mush');
+mb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+mb.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<45){showPage(qp+(dx>0?1:-1))}
+},{passive:true});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='quran')setTimeout(fit,60)}));
+window.addEventListener('resize',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+
 async function go(){
   const v=toEn($('#qs').value.trim());if(!v)return;
   const m=v.match(/^(\d+)\s*[:\/\-\s]\s*(\d+)$/);
@@ -284,11 +356,10 @@ async function jump(s,a){
 $('#qg').onclick=go;
 $('#qs').onkeydown=e=>{if(e.key==='Enter')go()};
 async function loadSurahs(){
-  let s=load('surahs',null);
-  if(!s){
-    try{const r=await fetch('https://api.alquran.cloud/v1/surah');s=(await r.json()).data.map(x=>({n:x.number,t:x.name}));save('surahs',s)}catch(e){}
+  if(!SUR||!SUR[0]||SUR[0].c==null){
+    try{const r=await fetch('https://api.alquran.cloud/v1/surah');SUR=(await r.json()).data.map(x=>({n:x.number,t:x.name,c:x.numberOfAyahs}));save('surahs',SUR)}catch(e){}
   }
-  if(s)$('#sur').innerHTML='<option value="">انتقل إلى سورة</option>'+s.map(x=>'<option value="'+x.n+'">'+x.n+'. '+x.t+'</option>').join('');
+  if(SUR)$('#sur').innerHTML='<option value="">انتقل إلى سورة</option>'+SUR.map(x=>'<option value="'+x.n+'">'+x.n+'. '+x.t+'</option>').join('');
 }
 $('#sur').onchange=async e=>{
   if(!e.target.value)return;
@@ -298,7 +369,7 @@ $('#sur').onchange=async e=>{
     showPage(j.data.page,{s:+e.target.value,a:1});
   }catch(err){}
 };
-loadSurahs();showPage(qp);
+loadSurahs().then(()=>showPage(qp),()=>showPage(qp));
 
 // Tasks
 let tasks=load('tasks',[]);
