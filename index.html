@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f7f5;--card:#fff;--tx:#1c2321;--mu:#6b7772;--ac:#0f766e;--bd:#e1e5e2}
 @media (prefers-color-scheme:dark){:root{--bg:#111514;--card:#1b211f;--tx:#e8ece9;--mu:#93a09a;--ac:#2dd4bf;--bd:#2b3330}}
@@ -25,12 +26,28 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);b
 nav button{flex:1;border:0;border-radius:0;background:none;padding:14px 0;color:var(--mu)}
 nav button.on{color:var(--ac);font-weight:700}
 .tab{display:none}.tab.on{display:block}
-#ayat{font-family:"Amiri","Traditional Arabic",serif;font-size:24px;line-height:2.2;text-align:justify}
 .n{font-size:14px;color:var(--ac);margin:0 4px}
 .big{font-size:28px;font-weight:700;color:var(--ac)}
 .del{border:0;background:none;color:var(--mu)}
 .cnt{display:flex;gap:14px;align-items:center;justify-content:center}
 .cnt b{font-size:30px;min-width:40px;text-align:center}
+
+:root{--pg:#fffdf5}
+@media (prefers-color-scheme:dark){:root{--pg:#171d1b}}
+#ayat{font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;line-height:2.4;text-align:justify;font-size:26px}
+#ayat .n{font-size:20px}
+.mush{background:var(--pg);border:2px double #b8923a;border-radius:10px;padding:14px 12px}
+.mh{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);border-bottom:1px solid var(--bd);padding-bottom:6px;margin-bottom:8px}
+.sh{text-align:center;border:1px solid #b8923a;border-radius:8px;padding:4px;margin:10px 0;font-size:22px;color:var(--ac)}
+.bs{text-align:center;font-size:24px;margin:6px 0}
+.ay{cursor:pointer;border-radius:6px}
+.ay.hid .t{color:transparent;text-shadow:0 0 9px var(--tx)}
+.ay.pl{background:rgba(45,212,191,.22)}
+.ay.fc{background:rgba(250,204,21,.3)}
+.ctl{position:sticky;bottom:60px;display:flex;gap:6px;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:10px 12px;padding:8px}
+.ctl button{padding:10px 12px;font-size:14px}
+button.on2{background:var(--ac);color:#fff;border:0}
+.sr{cursor:pointer;gap:8px}
 </style>
 </head>
 <body>
@@ -51,13 +68,30 @@ nav button.on{color:var(--ac);font-weight:700}
 </section>
 
 <section class="tab" id="t-quran">
-  <div class="card">
-    <h3>حفظ اليوم (عدد الصفحات)</h3>
-    <div class="cnt"><button id="m">−</button><b id="pg">0</b><button id="pl" class="p">+</button></div>
+  <div class="card" style="padding:10px">
+    <div style="display:flex;gap:6px">
+      <input type="text" id="qs" placeholder="صفحة 50 أو سورة:آية 2:255 أو كلمات من الآية" style="flex:1;min-width:0">
+      <button class="p" id="qg">اذهب</button>
+    </div>
+    <select id="sur" style="width:100%;margin-top:8px"><option>جارٍ التحميل...</option></select>
+    <div id="res"></div>
+  </div>
+  <div class="card mush" style="margin:10px 12px">
+    <div class="mh"><span id="mj"></span><span id="mp"></span></div>
+    <div id="ayat"></div>
+  </div>
+  <div class="ctl">
+    <button id="pv">السابقة</button>
+    <button id="pp" class="p">▶ استماع</button>
+    <button id="hm">وضع الحفظ</button>
+    <button id="nx">التالية</button>
   </div>
   <div class="card">
-    <select id="sur" style="width:100%"><option>جارٍ التحميل...</option></select>
-    <div id="ayat" style="margin-top:12px"></div>
+    <div class="row"><span>القارئ</span>
+      <select id="rc"><option value="ar.alafasy">مشاري العفاسي</option><option value="ar.husary">الحصري</option><option value="ar.minshawi">المنشاوي</option></select></div>
+    <div class="row"><span>حجم الخط</span><span><button id="fm">A−</button> <button id="fp">A+</button></span></div>
+    <div class="row"><span>صفحات اليوم</span><span class="cnt"><button id="m">−</button><b id="pg">0</b><button id="pl" class="p">+</button></span></div>
+    <div class="mu" style="margin-top:8px">في وضع الحفظ تظهر الآيات مطموسة، اضغط على الآية لإظهارها. وفي الوضع العادي اضغط على الآية لتسمعها.</div>
   </div>
 </section>
 
@@ -146,27 +180,125 @@ if(!times)getLoc(false);
 setInterval(tick,30000);
 
 // Quran
+const AR='٠١٢٣٤٥٦٧٨٩';
+const toAr=n=>String(n).replace(/\d/g,d=>AR[d]);
+const toEn=x=>x.replace(/[٠-٩]/g,d=>AR.indexOf(d));
+let qp=load('qpage',1),cur=[],hideMode=false,playing=false,qi=0,fs=load('qfs',26),rec=load('qrec','ar.alafasy');
+const cache={},audio=new Audio();
 function renderPg(){$('#pg').textContent=load('pages:'+day(),0)}
 $('#pl').onclick=()=>{save('pages:'+day(),load('pages:'+day(),0)+1);renderPg()};
 $('#m').onclick=()=>{save('pages:'+day(),Math.max(0,load('pages:'+day(),0)-1));renderPg()};
 renderPg();
-async function loadSurahs(){
+
+async function getPage(n){
+  if(cache[n])return cache[n];
+  const r=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani');
+  const j=await r.json();cache[n]=j.data.ayahs;return cache[n];
+}
+function stopAudio(){
+  audio.pause();playing=false;$('#pp').textContent='▶ استماع';
+  document.querySelectorAll('.ay.pl').forEach(e=>e.classList.remove('pl'));
+}
+function render(ay,f){
+  let h='';
+  ay.forEach((a,i)=>{
+    let t=a.text;const sn=a.surah.number;
+    if(a.numberInSurah===1){
+      h+='<div class="sh">'+a.surah.name+'</div>';
+      if(sn!==1&&sn!==9){h+='<div class="bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';t=t.split(' ').slice(4).join(' ')}
+    }
+    h+='<span class="ay'+(hideMode?' hid':'')+(f&&f.s===sn&&f.a===a.numberInSurah?' fc':'')+'" data-i="'+i+'"><span class="t">'+t+'</span> <span class="n">﴿'+toAr(a.numberInSurah)+'﴾</span></span> ';
+  });
+  $('#ayat').innerHTML=h;
+  $('#ayat').style.fontSize=fs+'px';
+  $('#mp').textContent='صفحة '+toAr(qp);
+  $('#mj').textContent='الجزء '+toAr(ay[0].juz);
+  const fe=document.querySelector('.ay.fc');if(fe)fe.scrollIntoView({block:'center'});
+  document.querySelectorAll('.ay').forEach(e=>e.onclick=()=>{
+    if(hideMode)e.classList.toggle('hid');else playFrom(+e.dataset.i);
+  });
+}
+async function showPage(n,f){
+  n=Math.min(604,Math.max(1,n));qp=n;$('#res').innerHTML='';save('qpage',n);stopAudio();
+  $('#ayat').textContent='جارٍ التحميل...';
+  try{cur=await getPage(n);render(cur,f);if(n<604)getPage(n+1).catch(()=>{})}
+  catch(e){$('#ayat').textContent='تعذّر التحميل، تحقق من الإنترنت'}
+}
+function playFrom(i){
+  qi=i;
+  document.querySelectorAll('.ay.pl').forEach(e=>e.classList.remove('pl'));
+  const el=document.querySelector('.ay[data-i="'+i+'"]');
+  if(el){el.classList.add('pl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  audio.src='https://cdn.islamic.network/quran/audio/128/'+rec+'/'+cur[i].number+'.mp3';
+  audio.play().catch(()=>{});
+  playing=true;$('#pp').textContent='⏸ إيقاف';
+}
+audio.onended=async()=>{
+  if(qi+1<cur.length)playFrom(qi+1);
+  else if(qp<604){await showPage(qp+1);if(cur.length)playFrom(0)}
+  else stopAudio();
+};
+audio.onerror=()=>stopAudio();
+$('#pp').onclick=()=>{
+  if(playing){audio.pause();playing=false;$('#pp').textContent='▶ استماع'}
+  else if(document.querySelector('.ay.pl')&&audio.src){audio.play().catch(()=>{});playing=true;$('#pp').textContent='⏸ إيقاف'}
+  else if(cur.length)playFrom(0);
+};
+$('#nx').onclick=()=>showPage(qp+1);
+$('#pv').onclick=()=>showPage(qp-1);
+$('#hm').onclick=()=>{
+  hideMode=!hideMode;$('#hm').classList.toggle('on2',hideMode);
+  document.querySelectorAll('.ay').forEach(e=>e.classList.toggle('hid',hideMode));
+};
+$('#fp').onclick=()=>{fs=Math.min(40,fs+2);save('qfs',fs);$('#ayat').style.fontSize=fs+'px'};
+$('#fm').onclick=()=>{fs=Math.max(16,fs-2);save('qfs',fs);$('#ayat').style.fontSize=fs+'px'};
+$('#rc').value=rec;
+$('#rc').onchange=e=>{rec=e.target.value;save('qrec',rec)};
+async function go(){
+  const v=toEn($('#qs').value.trim());if(!v)return;
+  const m=v.match(/^(\d+)\s*[:\/\-\s]\s*(\d+)$/);
+  if(m){
+    try{
+      const r=await fetch('https://api.alquran.cloud/v1/ayah/'+m[1]+':'+m[2]);
+      const j=await r.json();
+      if(j.code!==200){$('#ayat').textContent='آية غير موجودة';return}
+      showPage(j.data.page,{s:+m[1],a:+m[2]});
+    }catch(e){$('#ayat').textContent='تعذّر البحث'}
+  }else if(/^\d+$/.test(v)){showPage(+v)}else{search(v)}
+}
+async function search(q){
+  const k=q.replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+  $('#res').innerHTML='<div class="mu" style="padding:8px">جارٍ البحث...</div>';
   try{
-    const r=await fetch('https://api.alquran.cloud/v1/surah');
+    const r=await fetch('https://api.alquran.cloud/v1/search/'+encodeURIComponent(k)+'/all/quran-simple');
     const j=await r.json();
-    $('#sur').innerHTML='<option value="">اختر سورة</option>'+j.data.map(s=>`<option value="${s.number}">${s.number}. ${s.name}</option>`).join('');
-  }catch(e){$('#sur').innerHTML='<option>تعذّر التحميل</option>'}
+    if(j.code!==200||!j.data.matches.length){$('#res').innerHTML='<div class="mu" style="padding:8px">لا نتائج</div>';return}
+    const ms=j.data.matches;
+    $('#res').innerHTML='<div class="mu" style="padding:8px 0">'+j.data.count+' نتيجة'+(ms.length>30?' (أول 30)':'')+'</div>'+ms.slice(0,30).map(m=>'<div class="row sr" data-s="'+m.surah.number+'" data-a="'+m.numberInSurah+'"><span style="font-size:17px">'+m.text+'</span><span class="mu" style="white-space:nowrap">'+m.surah.name.replace('سورة ','')+' '+m.numberInSurah+'</span></div>').join('');
+    document.querySelectorAll('.sr').forEach(e=>e.onclick=()=>jump(+e.dataset.s,+e.dataset.a));
+  }catch(e){$('#res').innerHTML='<div class="mu" style="padding:8px">تعذّر البحث</div>'}
+}
+async function jump(s,a){
+  try{const r=await fetch('https://api.alquran.cloud/v1/ayah/'+s+':'+a);const j=await r.json();showPage(j.data.page,{s:s,a:a})}catch(e){}
+}
+$('#qg').onclick=go;
+$('#qs').onkeydown=e=>{if(e.key==='Enter')go()};
+async function loadSurahs(){
+  let s=load('surahs',null);
+  if(!s){
+    try{const r=await fetch('https://api.alquran.cloud/v1/surah');s=(await r.json()).data.map(x=>({n:x.number,t:x.name}));save('surahs',s)}catch(e){}
+  }
+  if(s)$('#sur').innerHTML='<option value="">انتقل إلى سورة</option>'+s.map(x=>'<option value="'+x.n+'">'+x.n+'. '+x.t+'</option>').join('');
 }
 $('#sur').onchange=async e=>{
   if(!e.target.value)return;
-  $('#ayat').textContent='جارٍ التحميل...';
   try{
-    const r=await fetch('https://api.alquran.cloud/v1/surah/'+e.target.value+'/quran-uthmani');
+    const r=await fetch('https://api.alquran.cloud/v1/ayah/'+e.target.value+':1');
     const j=await r.json();
-    $('#ayat').innerHTML=j.data.ayahs.map(a=>a.text+'<span class="n">﴿'+a.numberInSurah+'﴾</span>').join(' ');
-  }catch(err){$('#ayat').textContent='تعذّر التحميل'}
+    showPage(j.data.page,{s:+e.target.value,a:1});
+  }catch(err){}
 };
-loadSurahs();
+loadSurahs();showPage(qp);
 
 // Tasks
 let tasks=load('tasks',[]);
