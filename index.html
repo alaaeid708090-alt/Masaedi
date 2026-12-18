@@ -192,6 +192,53 @@ body.fsm .ln{line-height:1.85}
 .sheet-acts button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:10px 4px;border-color:var(--gold-soft)}
 .tafsir-box{background:var(--pg);color:var(--ayah-tx);padding:12px;border-radius:10px;border:1px solid var(--gold-soft);line-height:1.8;font-size:16px}
 .ayah-preview{font-family:"Amiri Quran","Amiri",serif;font-size:20px;color:var(--gold-tx);margin-bottom:10px;line-height:1.9;text-align:center}
+
+/* ستايل الأذكار */
+.az-tabs{display:flex;gap:6px;margin:8px 12px}
+.az-tabs button{flex:1;padding:9px 6px;font-size:14px;font-weight:700;background:var(--card);border:1px solid var(--gold);color:var(--gold-tx);border-radius:10px}
+.az-tabs button.on{background:var(--gold);color:#fff}
+.az-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:10px 12px;padding:14px;cursor:pointer;transition:transform .1s,opacity .2s,border-color .2s;user-select:none;-webkit-user-select:none}
+.az-card:active{transform:scale(.99)}
+.az-card.done{opacity:.55;border-color:var(--gold);background:var(--gold-soft)}
+.az-txt{font-family:"Amiri","Traditional Arabic",serif;font-size:21px;line-height:2;color:var(--ayah-tx);margin-bottom:8px;text-align:justify}
+.az-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--bd);padding-top:8px}
+.az-fadl{font-size:12px;color:var(--mu);flex:1}
+.az-cnt{background:var(--gold);color:#fff;font-weight:700;min-width:44px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0 10px}
+.az-card.done .az-cnt{background:var(--ac)}
+.az-top{display:flex;justify-content:space-between;align-items:center;margin:6px 14px 2px;font-size:13px;color:var(--mu)}
+
+/* ستايل المتابعة و KPI والصيام والحفظ */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.kpi-box{background:var(--bg);border:1px solid var(--gold-soft);border-radius:12px;padding:10px;text-align:center}
+.kpi-val{font-size:24px;font-weight:700;color:var(--gold-tx);line-height:1.2}
+.kpi-lbl{font-size:12px;color:var(--mu);margin-top:2px}
+.kpi-bar-bg{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:6px}
+.kpi-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--ac));border-radius:6px;transition:width .35s ease}
+.wk-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:110px;padding:12px 6px 4px;border-bottom:1px solid var(--bd);margin-top:8px}
+.wk-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.wk-bar{width:100%;max-width:28px;background:var(--gold);border-radius:6px 6px 2px 2px;min-height:4px;transition:height .3s}
+.wk-bar.low{background:var(--bd)}
+.wk-bar.mid{background:var(--gold)}
+.wk-bar.hi{background:var(--ac)}
+.wk-pct{font-size:10px;color:var(--mu);font-weight:700}
+.wk-day{font-size:11px;color:var(--tx)}
+
+.fast-card{background:linear-gradient(135deg,var(--gold-soft),var(--card));border:1px solid var(--gold);border-radius:14px;margin:10px 12px;padding:12px 14px}
+.fast-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--bd);font-size:13px}
+.fast-item:last-child{border:0}
+.fast-badge{background:var(--gold);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.fast-badge.today{background:var(--ac)}
+
+.hf-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hf-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu)}
+.hf-form .full{grid-column:1 / -1}
+.hf-form input,.hf-form select{width:100%;padding:7px 9px;font-size:13px}
+.hf-dir{display:flex;gap:6px;margin-top:6px}
+.hf-dir button{flex:1;padding:7px;font-size:12px;background:var(--bg);border:1px solid var(--gold-soft);color:var(--gold-tx)}
+.hf-dir button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.hf-status{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:10px;font-size:13px;line-height:1.7}
+.hf-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.hf-row:last-child{border:0}
 </style>
 </head>
 <body>
@@ -208,6 +255,54 @@ body.fsm .ln{line-height:1.85}
     <div id="prayers"></div>
     <div class="mu" id="locmsg"></div>
     <button id="loc" style="margin-top:8px">تحديث الموقع</button>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px">
+        <input type="checkbox" id="notif-toggle">
+        <span>تنبيه قبل الصلاة بـ ١٠ دقايق</span>
+      </label>
+      <span class="mu" id="notif-msg"></span>
+    </div>
+  </div>
+
+  <!-- تذكير الصيام (الإثنين والخميس والأيام القمرية) -->
+  <div class="fast-card" id="fast-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0;color:var(--gold-tx)">🌙 تذكير الصيام</h3>
+      <span class="mu" id="hijri-date">...</span>
+    </div>
+    <div id="fast-list"></div>
+  </div>
+
+  <!-- لوحة المتابعة والـ KPI -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">📊 متابعة الإنجاز (KPI)</h3>
+      <span id="kpi-verdict" style="font-size:12px;font-weight:700;color:var(--ac)"></span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpi-today">0%</div>
+        <div class="kpi-lbl">إنجاز اليوم الكلي</div>
+        <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="kpi-today-bar" style="width:0%"></div></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpi-hifz">0%</div>
+        <div class="kpi-lbl">الحفظ والماضي</div>
+        <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="kpi-hifz-bar" style="width:0%"></div></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpi-azkar">0%</div>
+        <div class="kpi-lbl">الأذكار</div>
+        <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="kpi-azkar-bar" style="width:0%"></div></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpi-pray">0/5</div>
+        <div class="kpi-lbl">الصلوات</div>
+        <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="kpi-pray-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="mu" style="margin-top:8px">مؤشر آخر ٧ أيام (هل أدّيت اللي عليك؟)</div>
+    <div class="wk-chart" id="wk-chart"></div>
   </div>
 </section>
 
@@ -337,9 +432,94 @@ body.fsm .ln{line-height:1.85}
   </div>
 </div>
 
+<section class="tab" id="t-hifz">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;color:var(--gold-tx)">🎯 خطة الحفظ والمراجعة</h3>
+      <button id="hf-edit-btn" style="padding:4px 10px;font-size:12px">تعديل الخطة</button>
+    </div>
+
+    <!-- نموذج الإعداد -->
+    <div id="hf-setup">
+      <div class="hf-form">
+        <label class="full">
+          <span>واقف في سورة إيه؟</span>
+          <select id="hf-surah"></select>
+        </label>
+        <label>
+          <span>عدد الصفحات المطلوبة</span>
+          <input type="number" id="hf-pages" min="1" max="604" value="2">
+        </label>
+        <label>
+          <span>في كام يوم؟</span>
+          <input type="number" id="hf-days" min="1" max="365" value="1">
+        </label>
+        <label class="full">
+          <span>نوع الماضي (المراجعة)</span>
+          <div class="hf-dir">
+            <button type="button" id="dir-down" class="on">تنازلي (من البقرة وأنا نازل)</button>
+            <button type="button" id="dir-up">تصاعدي (من الناس وأنا طالع)</button>
+          </div>
+        </label>
+        <label>
+          <span>الماضي منين؟</span>
+          <input type="text" id="hf-from" placeholder="مثلاً: البقرة ص 2 أو الناس">
+        </label>
+        <label>
+          <span>لحد فين؟</span>
+          <input type="text" id="hf-to" placeholder="مثلاً: آل عمران ص 50">
+        </label>
+      </div>
+      <button class="p" id="hf-save" style="width:100%;margin-top:10px">حفظ خطة الحفظ</button>
+    </div>
+
+    <!-- ملخص الخطة والمتابعة -->
+    <div id="hf-summary" style="display:none">
+      <div class="hf-status" id="hf-status-box"></div>
+      <div style="margin-top:10px">
+        <div class="hf-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="hf-done-new">
+            <span>أتممت ورد <strong>الحفظ الجديد</strong> اليوم</span>
+          </label>
+        </div>
+        <div class="hf-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="hf-done-past">
+            <span>أتممت ورد <strong>الماضي (المراجعة)</strong> اليوم</span>
+          </label>
+        </div>
+      </div>
+      <div class="row" style="border:0;padding-top:10px">
+        <span class="mu">الصفحات المنجزة من الخطة</span>
+        <span class="cnt">
+          <button id="hf-m">−</button>
+          <b id="hf-prog-num" style="font-size:22px">0</b>
+          <button id="hf-p" class="p">+</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-azkar">
+  <div class="az-tabs">
+    <button class="on" data-az="morning">أذكار الصباح</button>
+    <button data-az="evening">أذكار المساء</button>
+    <button data-az="sleep">أذكار النوم</button>
+  </div>
+  <div class="az-top">
+    <span id="az-prog">تم إنجاز 0 من 0</span>
+    <button id="az-reset" style="padding:4px 10px;font-size:12px">إعادة العداد</button>
+  </div>
+  <div id="az-list"></div>
+</section>
+
 <nav>
   <button class="on" data-t="day">اليوم</button>
   <button data-t="quran">المصحف</button>
+  <button data-t="hifz">الحفظ</button>
+  <button data-t="azkar">الأذكار</button>
   <button data-t="tasks">المهام</button>
 </nav>
 
@@ -364,7 +544,7 @@ function renderPrayers(){
   $('#prayers').innerHTML=NAMES.map((n,i)=>
     `<div class="row"><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}> ${n[1]}</label><span class="mu">${times?times[n[0]]:'--:--'}</span></div>`).join('');
   document.querySelectorAll('#prayers input').forEach(c=>c.onchange=()=>{
-    done[c.dataset.i]=c.checked?1:0;save('done:'+day(),done)});
+    done[c.dataset.i]=c.checked?1:0;save('done:'+day(),done);if(typeof renderKPI==='function')renderKPI()});
 }
 function tick(){
   if(!times)return;
@@ -381,7 +561,74 @@ function tick(){
   const diff=Math.round((nx.d-now)/60000);
   $('#next').textContent=nx.n;
   $('#left').textContent='بعد '+Math.floor(diff/60)+' ساعة و '+(diff%60)+' دقيقة';
+  checkPrayerNotif(nx.n, diff);
 }
+
+function playChime(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(523.25,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(659.25,ctx.currentTime+0.18);
+    g.gain.setValueAtTime(0.08,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.9);
+    o.connect(g);g.connect(ctx.destination);
+    o.start();o.stop(ctx.currentTime+0.95);
+  }catch(e){}
+}
+
+function sendPrayerNotif(name, mins){
+  const title='اقتربت صلاة '+name;
+  const body='تبقّى '+mins+' دقائق على أذان '+name;
+  playChime();
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(reg=>{
+      reg.showNotification(title,{body,icon:'icon.svg',badge:'icon.svg',tag:'prayer-'+name,renotify:true});
+    }).catch(()=>{try{new Notification(title,{body,icon:'icon.svg'})}catch(e){}});
+  }else{
+    try{new Notification(title,{body,icon:'icon.svg'})}catch(e){}
+  }
+}
+
+function checkPrayerNotif(prayerName, diffMins){
+  if(!load('pnotif',false))return;
+  if(diffMins===10){
+    const key='notified:'+day()+':'+prayerName;
+    if(load(key,false))return;
+    save(key,true);
+    sendPrayerNotif(prayerName, 10);
+  }
+}
+
+function initNotifUI(){
+  const cb=$('#notif-toggle'),msg=$('#notif-msg');
+  if(!cb)return;
+  if(!('Notification' in window)){
+    cb.disabled=true;msg.textContent='المتصفح لا يدعم الإشعارات';return;
+  }
+  const on=load('pnotif',false)&&Notification.permission==='granted';
+  cb.checked=on;
+  msg.textContent=on?'مفعّل ✓':(Notification.permission==='denied'?'الإذن مرفوض من إعدادات المتصفح':'');
+  cb.onchange=async()=>{
+    if(cb.checked){
+      const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+      if(perm==='granted'){
+        save('pnotif',true);
+        msg.textContent='مفعّل ✓';
+        sendPrayerNotif('تجربة التنبيه',10);
+      }else{
+        cb.checked=false;
+        save('pnotif',false);
+        msg.textContent='اسمح بالإشعارات من المتصفح';
+      }
+    }else{
+      save('pnotif',false);
+      msg.textContent='متوقف';
+    }
+  };
+}
+initNotifUI();
 async function fetchTimes(lat,lon){
   const d=new Date();
   const ds=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
@@ -900,6 +1147,293 @@ $('#ta').onclick=()=>{
   tasks.push({x:v,d:''});save('tasks',tasks);$('#ti').value='';renderTasks();
 };
 renderTasks();
+
+
+// ================= الأذكار =================
+const AZKAR={
+  morning:[
+    {t:'أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾',c:1,f:'آية الكرسي — من قالها حين يصبح أجير من الجن حتى يمسي.'},
+    {t:'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ: ﴿قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ﴾',c:3,f:'سورة الإخلاص — تكفيك من كل شيء مع المعوذتين.'},
+    {t:'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ: ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِنْ شَرِّ مَا خَلَقَ * وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾',c:3,f:'سورة الفلق.'},
+    {t:'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ: ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ﴾',c:3,f:'سورة الناس.'},
+    {t:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.',c:1,f:'مرة واحدة.'},
+    {t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.',c:1,f:'سيد الاستغفار — من قالها موقناً بها فمات من يومه دخل الجنة.'},
+    {t:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.',c:1,f:'مرة واحدة.'},
+    {t:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',c:3,f:'لم يضره من الله شيء.'},
+    {t:'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا.',c:3,f:'كان حقاً على الله أن يرضيه يوم القيامة.'},
+    {t:'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.',c:7,f:'كفاه الله ما أهمه.'},
+    {t:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.',c:3,f:'ثلاث مرات.'},
+    {t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.',c:100,f:'حطت خطاياه وإن كانت مثل زبد البحر.'},
+    {t:'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ.',c:10,f:'عشر مرات.'}
+  ],
+  evening:[
+    {t:'أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾',c:1,f:'آية الكرسي — من قالها حين يمسي أجير من الجن حتى يصبح.'},
+    {t:'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ: ﴿قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ﴾',c:3,f:'سورة الإخلاص.'},
+    {t:'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ: ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِنْ شَرِّ مَا خَلَقَ * وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾',c:3,f:'سورة الفلق.'},
+    {t:'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ: ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ﴾',c:3,f:'سورة الناس.'},
+    {t:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا.',c:1,f:'مرة واحدة.'},
+    {t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.',c:1,f:'سيد الاستغفار.'},
+    {t:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.',c:1,f:'مرة واحدة.'},
+    {t:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.',c:3,f:'لم تضره لدغة في تلك الليلة.'},
+    {t:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',c:3,f:'لم يضره من الله شيء.'},
+    {t:'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا.',c:3,f:'ثلاث مرات.'},
+    {t:'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.',c:7,f:'سبع مرات.'},
+    {t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.',c:100,f:'مائة مرة.'},
+    {t:'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ.',c:10,f:'عشر مرات.'}
+  ],
+  sleep:[
+    {t:'بِسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.',c:1,f:'مرة واحدة.'},
+    {t:'أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾ (آية الكرسي).',c:1,f:'لا يزال عليك من الله حافظ ولا يقربك شيطان حتى تصبح.'},
+    {t:'يجمع كفيه ثم ينفث فيهما فيقرأ سورة الإخلاص والفلق والناس، ثم يمسح بهما ما استطاع من جسده.',c:3,f:'ثلاث مرات.'},
+    {t:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.',c:3,f:'ثلاث مرات.'},
+    {t:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.',c:1,f:'مرة واحدة.'},
+    {t:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ.',c:1,f:'مرة واحدة.'},
+    {t:'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ.',c:1,f:'من مات على ذلك مات على الفطرة.'},
+    {t:'سُبْحَانَ اللَّهِ.',c:33,f:'ثلاث وثلاثون مرة.'},
+    {t:'الْحَمْدُ لِلَّهِ.',c:33,f:'ثلاث وثلاثون مرة.'},
+    {t:'اللَّهُ أَكْبَرُ.',c:34,f:'أربع وثلاثون مرة.'}
+  ]
+};
+
+let azKey='morning';
+function getAzState(){return load('az:'+day()+':'+azKey, AZKAR[azKey].map(x=>x.c))}
+function saveAzState(st){save('az:'+day()+':'+azKey, st)}
+function renderAzkar(){
+  const list=AZKAR[azKey],st=getAzState();
+  const doneCount=st.filter(x=>x<=0).length;
+  $('#az-prog').textContent=`تم إنجاز ${toAr(doneCount)} من ${toAr(list.length)}`;
+  $('#az-list').innerHTML=list.map((z,i)=>{
+    const rem=st[i];const done=rem<=0;
+    return `<div class="az-card${done?' done':''}" data-i="${i}">
+      <div class="az-txt">${z.t}</div>
+      <div class="az-meta">
+        <span class="az-fadl">${z.f}</span>
+        <span class="az-cnt">${done?'✓':toAr(rem)}</span>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('#az-list .az-card').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i,s=getAzState();
+    if(s[i]>0){s[i]--;saveAzState(s);renderAzkar();if(typeof renderKPI==='function')renderKPI();}
+  });
+}
+document.querySelectorAll('.az-tabs button').forEach(b=>b.onclick=()=>{
+  azKey=b.dataset.az;
+  document.querySelectorAll('.az-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  renderAzkar();
+});
+$('#az-reset').onclick=()=>{saveAzState(AZKAR[azKey].map(x=>x.c));renderAzkar();if(typeof renderKPI==='function')renderKPI()};
+renderAzkar();
+
+
+// ================= خطة الحفظ والماضي =================
+function getHifzPlan(){
+  return load('hf_plan', null);
+}
+function populateHifzSurahs(){
+  const sel=$('#hf-surah');if(!sel)return;
+  if(SUR&&SUR.length){
+    sel.innerHTML=SUR.map(x=>`<option value="${x.t}">${toAr(x.n)}. ${x.t}</option>`).join('');
+  }else{
+    sel.innerHTML='<option value="سورة الفاتحة">١. سورة الفاتحة</option><option value="سورة البقرة">٢. سورة البقرة</option><option value="سورة الناس">١١٤. سورة الناس</option>';
+  }
+  const p=getHifzPlan();
+  if(p&&p.surah)sel.value=p.surah;
+}
+let hfDir='down';
+function setHfDir(d){
+  hfDir=d;
+  $('#dir-down').classList.toggle('on',d==='down');
+  $('#dir-up').classList.toggle('on',d==='up');
+}
+$('#dir-down').onclick=()=>setHfDir('down');
+$('#dir-up').onclick=()=>setHfDir('up');
+
+function getHifzToday(){
+  return load('hf_day:'+day(), {newDone:false, pastDone:false});
+}
+function renderHifz(){
+  populateHifzSurahs();
+  const p=getHifzPlan();
+  const setup=$('#hf-setup'), summ=$('#hf-summary');
+  if(!p){
+    setup.style.display='block';summ.style.display='none';
+    $('#hf-edit-btn').style.display='none';
+    return;
+  }
+  setup.style.display='none';summ.style.display='block';
+  $('#hf-edit-btn').style.display='inline-block';
+
+  const td=getHifzToday();
+  $('#hf-done-new').checked=!!td.newDone;
+  $('#hf-done-past').checked=!!td.pastDone;
+  $('#hf-prog-num').textContent=toAr(p.donePages||0)+' / '+toAr(p.pages);
+
+  const startMs=new Date(p.startDay+'T00:00:00').getTime();
+  const nowMs=new Date(day()+'T00:00:00').getTime();
+  const elapsed=Math.max(1, Math.floor((nowMs-startMs)/86400000)+1);
+  const remDays=Math.max(0, p.days - elapsed + 1);
+  const achieved=(p.donePages||0)>=p.pages;
+  const dirLabel=p.dir==='up'?'تصاعدي (من الناس وأنت طالع)':'تنازلي (من البقرة وأنت نازل)';
+  const perDay=(p.pages/p.days).toFixed(1);
+
+  $('#hf-status-box').innerHTML=
+    `<div><strong>📍 واقف في:</strong> ${p.surah}</div>`+
+    `<div><strong>📄 المطلوب:</strong> ${toAr(p.pages)} صفحة في ${toAr(p.days)} يوم (≈ ${perDay} صفحة/يوم)</div>`+
+    `<div><strong>🔄 الماضي (${dirLabel}):</strong> من <b>${p.from||'—'}</b> إلى <b>${p.to||'—'}</b></div>`+
+    `<div style="margin-top:6px;font-weight:700;color:${achieved?'var(--ac)':'var(--gold-tx)'}">`+
+    (achieved?'✅ ما شاء الله! حققت هدف الحفظ للخطة دي.':`⏳ اليوم ${toAr(elapsed)} من ${toAr(p.days)} — متبقّي ${toAr(remDays)} يوم على الهدف.`)
+    +`</div>`;
+}
+$('#hf-edit-btn').onclick=()=>{
+  const p=getHifzPlan();
+  if(p){
+    $('#hf-pages').value=p.pages;
+    $('#hf-days').value=p.days;
+    $('#hf-from').value=p.from||'';
+    $('#hf-to').value=p.to||'';
+    setHfDir(p.dir||'down');
+    if(p.surah)$('#hf-surah').value=p.surah;
+  }
+  $('#hf-setup').style.display='block';
+  $('#hf-summary').style.display='none';
+};
+$('#hf-save').onclick=()=>{
+  const old=getHifzPlan();
+  const plan={
+    surah:$('#hf-surah').value||'سورة البقرة',
+    pages:Math.max(1, +$('#hf-pages').value||1),
+    days:Math.max(1, +$('#hf-days').value||1),
+    dir:hfDir,
+    from:$('#hf-from').value.trim(),
+    to:$('#hf-to').value.trim(),
+    startDay:(old&&old.startDay)||day(),
+    donePages:(old&&old.donePages)||0
+  };
+  save('hf_plan', plan);
+  renderHifz();
+  renderKPI();
+};
+$('#hf-done-new').onchange=e=>{
+  const td=getHifzToday();td.newDone=e.target.checked;save('hf_day:'+day(),td);renderKPI();
+};
+$('#hf-done-past').onchange=e=>{
+  const td=getHifzToday();td.pastDone=e.target.checked;save('hf_day:'+day(),td);renderKPI();
+};
+$('#hf-p').onclick=()=>{
+  const p=getHifzPlan();if(!p)return;
+  p.donePages=Math.min(p.pages,(p.donePages||0)+1);save('hf_plan',p);renderHifz();renderKPI();
+};
+$('#hf-m').onclick=()=>{
+  const p=getHifzPlan();if(!p)return;
+  p.donePages=Math.max(0,(p.donePages||0)-1);save('hf_plan',p);renderHifz();renderKPI();
+};
+
+// ================= تذكير الصيام (إثنين وخميس + الأيام القمرية) =================
+function getHijriParts(date){
+  try{
+    const fmt=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'});
+    const parts=fmt.formatToParts(date);
+    const d=+(parts.find(x=>x.type==='day')||{}).value;
+    const m=(parts.find(x=>x.type==='month')||{}).value||'';
+    const arFmt=new Intl.DateTimeFormat('ar-EG-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'});
+    return {day:d,month:m,label:arFmt.format(date)};
+  }catch(e){return {day:0,month:'',label:''}}
+}
+function renderFasting(){
+  const now=new Date();
+  const h=getHijriParts(now);
+  $('#hijri-date').textContent=h.label||'';
+  const items=[];
+  // فحص اليوم والـ 10 أيام القادمة
+  for(let i=0;i<=10;i++){
+    const dt=new Date(now);dt.setDate(now.getDate()+i);
+    const wd=dt.getDay(); // 1=Mon, 4=Thu
+    const hd=getHijriParts(dt);
+    const reasons=[];
+    if(wd===1)reasons.push('الإثنين');
+    if(wd===4)reasons.push('الخميس');
+    if([13,14,15].includes(hd.day))reasons.push('الأيام القمرية ('+toAr(hd.day)+')');
+    if(reasons.length){
+      const when=i===0?'اليوم':(i===1?'غداً':dt.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'short'}));
+      items.push(`<div class="fast-item">
+        <span>${reasons.join(' + ')}</span>
+        <span class="fast-badge${i===0?' today':''}">${when}</span>
+      </div>`);
+    }
+    if(items.length>=4)break;
+  }
+  $('#fast-list').innerHTML=items.join('')||'<div class="mu">لا توجد مناسبات صيام قريبة</div>';
+}
+
+// ================= لوحة KPI والجراف الأسبوعي =================
+function dayScore(ds){
+  // صلوات (40%) + أذكار (30%) + حفظ وماضي (30%)
+  const pr=load('done:'+ds,[0,0,0,0,0]);
+  const prDone=pr.filter(Boolean).length;
+  const prPct=prDone/5;
+
+  let azTotal=0,azDone=0;
+  ['morning','evening','sleep'].forEach(k=>{
+    const st=load('az:'+ds+':'+k, null);
+    if(st){azTotal+=st.length;azDone+=st.filter(x=>x<=0).length;}
+    else{azTotal+=AZKAR[k].length;}
+  });
+  const azPct=azTotal?azDone/azTotal:0;
+
+  const hf=load('hf_day:'+ds,{newDone:false,pastDone:false});
+  const hfPct=((hf.newDone?1:0)+(hf.pastDone?1:0))/2;
+
+  const total=Math.round((prPct*40)+(azPct*30)+(hfPct*30));
+  return {prDone,azPct:Math.round(azPct*100),hfPct:Math.round(hfPct*100),total};
+}
+function renderKPI(){
+  const td=dayScore(day());
+  $('#kpi-today').textContent=toAr(td.total)+'%';
+  $('#kpi-today-bar').style.width=td.total+'%';
+  $('#kpi-hifz').textContent=toAr(td.hfPct)+'%';
+  $('#kpi-hifz-bar').style.width=td.hfPct+'%';
+  $('#kpi-azkar').textContent=toAr(td.azPct)+'%';
+  $('#kpi-azkar-bar').style.width=td.azPct+'%';
+  $('#kpi-pray').textContent=toAr(td.prDone)+'/٥';
+  $('#kpi-pray-bar').style.width=(td.prDone*20)+'%';
+
+  const v=$('#kpi-verdict');
+  if(td.total>=80)v.textContent='ممتاز! أدّيت اللي عليك ✓';
+  else if(td.total>=45)v.textContent='تقدّم جيد، كمّل الباقي';
+  else v.textContent='لسه بدري، ابدأ الآن';
+
+  // جراف آخر 7 أيام
+  const cols=[];
+  const now=new Date();
+  for(let i=6;i>=0;i--){
+    const dt=new Date(now);dt.setDate(now.getDate()-i);
+    const ds=dt.toLocaleDateString('en-CA');
+    const sc=dayScore(ds).total;
+    const lbl=dt.toLocaleDateString('ar-EG',{weekday:'short'});
+    const cls=sc>=75?'hi':(sc>=35?'mid':'low');
+    cols.push(`<div class="wk-col">
+      <span class="wk-pct">${toAr(sc)}%</span>
+      <div class="wk-bar ${cls}" style="height:${Math.max(5,sc)}%"></div>
+      <span class="wk-day">${lbl}</span>
+    </div>`);
+  }
+  $('#wk-chart').innerHTML=cols.join('');
+}
+
+// ربط التحديث التلقائي للـ KPI عند الضغط على الصلوات أو الأذكار أو تبديل التبويب
+document.querySelectorAll('nav button').forEach(b=>{
+  const orig=b.onclick;
+  b.onclick=()=>{
+    if(orig)orig();
+    if(b.dataset.t==='day'){renderKPI();renderFasting();}
+    if(b.dataset.t==='hifz'){renderHifz();}
+  };
+});
+
+renderFasting();
+renderHifz();
+renderKPI();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
