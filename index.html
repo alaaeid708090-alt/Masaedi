@@ -239,6 +239,96 @@ body.fsm .ln{line-height:1.85}
 .hf-status{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:10px;font-size:13px;line-height:1.7}
 .hf-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
 .hf-row:last-child{border:0}
+
+/* ================= المساعد الكرتوني المتحرك + غيمة التفكير ================= */
+#buddy-wrap{
+  position:fixed;
+  left:14px;
+  bottom:82px;
+  z-index:45;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+}
+#buddy-wrap.side-right{align-items:flex-end}
+#buddy-btn{
+  width:62px;
+  height:62px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff9ec,#f1dfb6);
+  border:2.5px solid var(--gold);
+  box-shadow:0 6px 18px rgba(102,71,20,.28);
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:grab;
+  position:relative;
+  animation:buddyFloat 3.2s ease-in-out infinite;
+}
+#buddy-btn:active{cursor:grabbing;animation:none;transform:scale(.95)}
+@keyframes buddyFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+#buddy-btn .b-eye{animation:buddyBlink 4.5s infinite;transform-origin:center}
+@keyframes buddyBlink{
+  0%,92%,100%{transform:scaleY(1)}
+  95%{transform:scaleY(.1)}
+}
+#buddy-badge{
+  position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;
+  background:#dc2626;border:2px solid #fff;display:none;
+}
+#buddy-badge.on{display:block;animation:buddyPulse 1.4s infinite}
+@keyframes buddyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* غيمة التفكير / الرسائل */
+#buddy-cloud{
+  position:relative;
+  max-width:230px;
+  background:#fffaf0;
+  border:2px solid var(--gold);
+  border-radius:22px;
+  padding:9px 13px;
+  font-size:13px;
+  line-height:1.55;
+  color:var(--tx);
+  box-shadow:0 6px 18px rgba(102,71,20,.18);
+  display:none;
+  animation:cloudPop .22s cubic-bezier(.2,1.3,.4,1);
+}
+#buddy-cloud.show{display:block}
+@keyframes cloudPop{
+  from{opacity:0;transform:scale(.75) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+/* دوائر غيمة التفكير الصغيرة */
+#buddy-cloud::before,#buddy-cloud::after{
+  content:"";position:absolute;background:#fffaf0;border:2px solid var(--gold);border-radius:50%;
+}
+#buddy-cloud::before{width:12px;height:12px;bottom:-9px;left:18px}
+#buddy-cloud::after{width:7px;height:7px;bottom:-17px;left:12px}
+#buddy-wrap.side-right #buddy-cloud::before{left:auto;right:18px}
+#buddy-wrap.side-right #buddy-cloud::after{left:auto;right:12px}
+
+.cloud-x{
+  position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;
+  background:var(--gold);color:#fff;border:0;font-size:11px;padding:0;line-height:20px;text-align:center;cursor:pointer;
+}
+#buddy-wrap.side-right .cloud-x{left:auto;right:-7px}
+
+/* نافذة الدردشة السريعة مع المساعد */
+.b-chat-box{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding:6px;background:var(--bg);border-radius:10px;border:1px solid var(--bd)}
+.b-msg{padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.6;max-width:88%}
+.b-msg.bot{background:#fffaf0;border:1px solid var(--gold-soft);align-self:flex-start;color:var(--tx)}
+.b-msg.me{background:var(--gold);color:#fff;align-self:flex-end}
+.b-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.b-quick button{font-size:12px;padding:5px 9px;background:var(--gold-soft);border-color:var(--gold);color:var(--gold-tx)}
 </style>
 </head>
 <body>
@@ -1435,7 +1525,202 @@ renderFasting();
 renderHifz();
 renderKPI();
 
+
+// ================= المساعد الكرتوني المتحرك =================
+(function(){
+  const wrap=$('#buddy-wrap'), btn=$('#buddy-btn'), cloud=$('#buddy-cloud');
+  const cloudTxt=$('#cloud-txt'), badge=$('#buddy-badge');
+  const modal=$('#buddy-modal'), chat=$('#b-chat'), inp=$('#b-inp');
+  let cloudTimer=null;
+
+  // استعادة آخر مكان للشخصية
+  const savedPos=load('buddy_pos',null);
+  if(savedPos&&typeof savedPos.x==='number'&&typeof savedPos.y==='number'){
+    const maxX=window.innerWidth-70, maxY=window.innerHeight-76;
+    wrap.style.left=Math.max(8,Math.min(maxX,savedPos.x))+'px';
+    wrap.style.top=Math.max(8,Math.min(maxY,savedPos.y))+'px';
+    wrap.style.bottom='auto';
+    wrap.classList.toggle('side-right', savedPos.x > window.innerWidth/2);
+  }
+
+  function showCloud(msg, ms=7000){
+    cloudTxt.textContent=msg;
+    cloud.classList.add('show');
+    badge.classList.add('on');
+    clearTimeout(cloudTimer);
+    if(ms>0)cloudTimer=setTimeout(()=>{cloud.classList.remove('show');},ms);
+  }
+  $('#cloud-close').onclick=e=>{e.stopPropagation();cloud.classList.remove('show');badge.classList.remove('on');};
+
+  // السحب والتحريك في أي مكان على الشاشة
+  let dragging=false, moved=false, sx=0, sy=0, ox=0, oy=0;
+  function startDrag(cx,cy){
+    dragging=true; moved=false;
+    const r=wrap.getBoundingClientRect();
+    sx=cx; sy=cy; ox=r.left; oy=r.top;
+    wrap.style.bottom='auto';
+    wrap.style.transition='none';
+  }
+  function moveDrag(cx,cy){
+    if(!dragging)return;
+    const dx=cx-sx, dy=cy-sy;
+    if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
+    if(!moved)return;
+    const maxX=window.innerWidth-wrap.offsetWidth-6;
+    const maxY=window.innerHeight-76;
+    const nx=Math.max(6,Math.min(maxX,ox+dx));
+    const ny=Math.max(6,Math.min(maxY,oy+dy));
+    wrap.style.left=nx+'px';
+    wrap.style.top=ny+'px';
+    wrap.classList.toggle('side-right', nx > window.innerWidth/2);
+  }
+  function endDrag(){
+    if(!dragging)return;
+    dragging=false;
+    if(moved){
+      const r=wrap.getBoundingClientRect();
+      save('buddy_pos',{x:Math.round(r.left),y:Math.round(r.top)});
+    }
+  }
+
+  btn.addEventListener('touchstart',e=>{if(e.touches.length===1)startDrag(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  window.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1)moveDrag(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  window.addEventListener('touchend',endDrag,{passive:true});
+
+  btn.addEventListener('mousedown',e=>{if(e.button===0)startDrag(e.clientX,e.clientY)});
+  window.addEventListener('mousemove',e=>{if(dragging)moveDrag(e.clientX,e.clientY)});
+  window.addEventListener('mouseup',endDrag);
+
+  // الضغط (بدون سحب) يفتح نافذة الشات
+  btn.addEventListener('click',()=>{
+    if(moved){moved=false;return;}
+    badge.classList.remove('on');
+    cloud.classList.remove('show');
+    modal.classList.add('open');
+  });
+  $('#buddy-close').onclick=()=>modal.classList.remove('open');
+  modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open')};
+
+  // نصائح ذكية مبنية على حالة يومك
+  function smartTip(){
+    const sc=typeof dayScore==='function'?dayScore(day()):{prDone:0,azPct:0,hfPct:0,total:0};
+    const tips=[];
+    if(sc.prDone<5)tips.push(`لسه فاضلك ${toAr(5-sc.prDone)} صلوات النهارده، متنساش تسجلهم أول بأول.`);
+    if(sc.azPct<100)tips.push(`أذكارك النهارده واصلة ${toAr(sc.azPct)}% — خد دقيقة وكمّل الباقي.`);
+    if(sc.hfPct<100)tips.push('ورد الحفظ والماضي لسه مكملش النهارده، صفحة واحدة دلوقتي تفرق كتير!');
+    if(sc.total>=80)tips.push('ما شاء الله! إنجازك النهارده ممتاز، ربنا يثبتك.');
+    tips.push('تذكير لطيف: استغفر الله العظيم وأتوب إليه.');
+    tips.push('لو حسيت بتعب، صلِّ على النبي ﷺ وكمّل بهدوء.');
+    const now=new Date(), wd=now.getDay();
+    if(wd===0)tips.push('بكرا الإثنين، لو ناوي تصوم افتكر تتسحر!');
+    if(wd===3)tips.push('بكرا الخميس، فرصة حلوة للصيام.');
+    return tips[Math.floor(Math.random()*tips.length)];
+  }
+
+  function answer(q){
+    const s=q.trim();
+    const sc=typeof dayScore==='function'?dayScore(day()):{prDone:0,azPct:0,hfPct:0,total:0};
+    if(/أد|ادي|انجاز|kpi|خلصت|عملت/.test(s)){
+      return `إنجازك النهارده ${toAr(sc.total)}%: صلوات (${toAr(sc.prDone)}/٥)، أذكار (${toAr(sc.azPct)}%)، وحفظ وماضي (${toAr(sc.hfPct)}%). `+(sc.total>=80?'ممتاز جداً!':'لسه تقدر تكمّل الباقي.');
+    }
+    if(/حفظ|ماضي|سور|صفح/.test(s)){
+      const p=typeof getHifzPlan==='function'?getHifzPlan():null;
+      if(!p)return 'لسه معملتش خطة حفظ، ادخل تبويب "الحفظ" تحت واكتب واقف في سورة إيه وهتابعك يومياً.';
+      return `أنت واقف في ${p.surah}. خطتك ${toAr(p.pages)} صفحة في ${toAr(p.days)} يوم، أنجزت منهم ${toAr(p.donePages||0)} صفحة. الماضي (${p.dir==='up'?'تصاعدي':'تنازلي'}) من ${p.from||'—'} لـ ${p.to||'—'}.`;
+    }
+    if(/صيام|خميس|اثنين|اتنين|قمر/.test(s)){
+      const first=document.querySelector('#fast-list .fast-item');
+      return first?('أقرب صيام: '+first.textContent.replace(/\s+/g,' ').trim()):'مفيش مناسبات صيام قريبة مسجلة دلوقتي.';
+    }
+    if(/نصيح|ذكر|دعا|شجع/.test(s))return smartTip();
+    return smartTip();
+  }
+
+  function pushMsg(text, who){
+    const d=document.createElement('div');
+    d.className='b-msg '+who;
+    d.textContent=text;
+    chat.appendChild(d);
+    chat.scrollTop=chat.scrollHeight;
+  }
+  function send(text){
+    const t=(text||inp.value).trim();
+    if(!t)return;
+    pushMsg(t,'me');
+    inp.value='';
+    setTimeout(()=>pushMsg(answer(t),'bot'),250);
+  }
+  $('#b-send').onclick=()=>send();
+  inp.onkeydown=e=>{if(e.key==='Enter')send()};
+  document.querySelectorAll('.b-quick button').forEach(b=>b.onclick=()=>send(b.textContent));
+
+  // عرض غيمة ترحيبية بعد ثانيتين، ثم اقتراح كل 3 دقائق أثناء فتح التطبيق
+  setTimeout(()=>showCloud(smartTip(), 8000), 2200);
+  setInterval(()=>{
+    if(!modal.classList.contains('open'))showCloud(smartTip(), 9000);
+  }, 180000);
+})();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+
+<!-- المساعد الكرتوني المتحرك -->
+<div id="buddy-wrap">
+  <div id="buddy-cloud">
+    <button class="cloud-x" id="cloud-close" title="إخفاء">✕</button>
+    <div id="cloud-txt">السلام عليكم! جاهز نكمل ورد النهارده؟</div>
+  </div>
+  <button id="buddy-btn" aria-label="المساعد الذكي" title="اسحبني لأي مكان أو اضغط عليّ">
+    <span id="buddy-badge"></span>
+    <!-- رسم SVG لشاب لطيف مبتسم -->
+    <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- ياقة الجلابية/القميص -->
+      <path d="M16 58c0-10 7-15 16-15s16 5 16 15" fill="#9a6f24"/>
+      <path d="M27 43l5 7 5-7" fill="#fffaf0"/>
+      <!-- الوجه -->
+      <circle cx="32" cy="29" r="15" fill="#f5cfa0" stroke="#c89a64" stroke-width="1.2"/>
+      <!-- الشعر / الطاقية -->
+      <path d="M17 26c0-10 6.5-16 15-16s15 6 15 16c-3-4-8-6-15-6s-12 2-15 6z" fill="#3a2818"/>
+      <!-- طاقية بيضاء خفيفة -->
+      <path d="M19 20c1.5-6.5 6.5-10 13-10s11.5 3.5 13 10c-4-2-8.5-3-13-3s-9 1-13 3z" fill="#fffaf0" stroke="#dfc99b" stroke-width="1"/>
+      <!-- العينان -->
+      <g class="b-eye">
+        <circle cx="26.5" cy="29" r="2.2" fill="#241a0d"/>
+        <circle cx="37.5" cy="29" r="2.2" fill="#241a0d"/>
+        <circle cx="27.2" cy="28.3" r=".7" fill="#fff"/>
+        <circle cx="38.2" cy="28.3" r=".7" fill="#fff"/>
+      </g>
+      <!-- الخدان -->
+      <circle cx="22.5" cy="33" r="2.2" fill="#e89a78" opacity=".45"/>
+      <circle cx="41.5" cy="33" r="2.2" fill="#e89a78" opacity=".45"/>
+      <!-- الابتسامة -->
+      <path d="M27 35.5c2 2.5 8 2.5 10 0" stroke="#7a4e28" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<!-- نافذة الدردشة مع الشاب المساعد -->
+<div class="modal-bg" id="buddy-modal">
+  <div class="sheet">
+    <div class="sheet-h">
+      <strong style="color:var(--gold-tx)">💬 مساعدي الشخصي</strong>
+      <button class="del" id="buddy-close" style="font-size:18px">✕</button>
+    </div>
+    <div class="b-quick">
+      <button data-q="ad">أدّيت اللي عليا؟</button>
+      <button data-q="hifz">وقفت فين في الحفظ؟</button>
+      <button data-q="fast">صيام إيه قريب؟</button>
+      <button data-q="tip">نصيحة سريعة</button>
+    </div>
+    <div class="b-chat-box" id="b-chat">
+      <div class="b-msg bot">السلام عليكم! أنا جنبك هنا في أي وقت. اسحبني لأي مكان على الشاشة، أو اسألني عن يومك وحفظك وصيامك.</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="b-inp" placeholder="اكتب سؤالك هنا..." style="flex:1">
+      <button class="p" id="b-send">إرسال</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
