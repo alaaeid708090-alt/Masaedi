@@ -634,7 +634,7 @@ function renderPrayers(){
   $('#prayers').innerHTML=NAMES.map((n,i)=>
     `<div class="row"><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}> ${n[1]}</label><span class="mu">${times?times[n[0]]:'--:--'}</span></div>`).join('');
   document.querySelectorAll('#prayers input').forEach(c=>c.onchange=()=>{
-    done[c.dataset.i]=c.checked?1:0;save('done:'+day(),done);if(typeof renderKPI==='function')renderKPI()});
+    done[c.dataset.i]=c.checked?1:0;save('done:'+day(),done);if(typeof renderKPI==='function')renderKPI();if(c.checked&&window.buddyReact)window.buddyReact('تقبل الله منك! عاش يا بطل 🤲')});
 }
 function tick(){
   if(!times)return;
@@ -1405,10 +1405,10 @@ $('#hf-save').onclick=()=>{
   renderKPI();
 };
 $('#hf-done-new').onchange=e=>{
-  const td=getHifzToday();td.newDone=e.target.checked;save('hf_day:'+day(),td);renderKPI();
+  const td=getHifzToday();td.newDone=e.target.checked;save('hf_day:'+day(),td);renderKPI();if(window.buddyReact)window.buddyReact('ممتاز! ربنا يثبّت حفظك ويبارك في وقتك 📖');
 };
 $('#hf-done-past').onchange=e=>{
-  const td=getHifzToday();td.pastDone=e.target.checked;save('hf_day:'+day(),td);renderKPI();
+  const td=getHifzToday();td.pastDone=e.target.checked;save('hf_day:'+day(),td);renderKPI();if(window.buddyReact)window.buddyReact('ممتاز! ربنا يثبّت حفظك ويبارك في وقتك 📖');
 };
 $('#hf-p').onclick=()=>{
   const p=getHifzPlan();if(!p)return;
@@ -1618,22 +1618,36 @@ renderKPI();
   }
 
   function answer(q){
-    const s=q.trim();
+    const s=q.trim().toLowerCase();
     const sc=typeof dayScore==='function'?dayScore(day()):{prDone:0,azPct:0,hfPct:0,total:0};
-    if(/أد|ادي|انجاز|kpi|خلصت|عملت/.test(s)){
-      return `إنجازك النهارده ${toAr(sc.total)}%: صلوات (${toAr(sc.prDone)}/٥)، أذكار (${toAr(sc.azPct)}%)، وحفظ وماضي (${toAr(sc.hfPct)}%). `+(sc.total>=80?'ممتاز جداً!':'لسه تقدر تكمّل الباقي.');
+    if(/سلام|اهلا|أهلا|مرحبا|صباح|مساء|ازيك|إزيك|عامل/.test(s)){
+      return `وعليكم السلام ورحمة الله! الحمد لله بخير، أنت عامل إيه؟ إنجازك النهارده واصل ${toAr(sc.total)}%. تحب نراجع صلواتك ولا خطة الحفظ؟`;
     }
-    if(/حفظ|ماضي|سور|صفح/.test(s)){
+    if(/أد|ادي|انجاز|kpi|خلصت|عملت|يوم|نسب/.test(s)){
+      return `إنجازك النهارده ${toAr(sc.total)}%: صلوات (${toAr(sc.prDone)}/٥)، أذكار (${toAr(sc.azPct)}%)، وحفظ وماضي (${toAr(sc.hfPct)}%). `+(sc.total>=80?'عاش يا بطل، ممتاز جداً!':sc.total>=45?'تقدّم حلو، كمّل اللي فاضل!':'لسه في وقت، ابدأ دلوقتي بحاجة بسيطة.');
+    }
+    if(/حفظ|ماضي|سور|صفح|مراجع|قران|قرآن/.test(s)){
       const p=typeof getHifzPlan==='function'?getHifzPlan():null;
-      if(!p)return 'لسه معملتش خطة حفظ، ادخل تبويب "الحفظ" تحت واكتب واقف في سورة إيه وهتابعك يومياً.';
-      return `أنت واقف في ${p.surah}. خطتك ${toAr(p.pages)} صفحة في ${toAr(p.days)} يوم، أنجزت منهم ${toAr(p.donePages||0)} صفحة. الماضي (${p.dir==='up'?'تصاعدي':'تنازلي'}) من ${p.from||'—'} لـ ${p.to||'—'}.`;
+      if(!p)return 'لسه معملتش خطة حفظ، ادخل تبويب "الحفظ" تحت واكتب واقف في سورة إيه وعدد الصفحات وهتابعك يومياً.';
+      return `أنت واقف في ${p.surah}. خطتك ${toAr(p.pages)} صفحة في ${toAr(p.days)} يوم، أنجزت منهم ${toAr(p.donePages||0)} صفحة. الماضي (${p.dir==='up'?'تصاعدي من الناس':'تنازلي من البقرة'}) من ${p.from||'—'} لـ ${p.to||'—'}.`;
     }
-    if(/صيام|خميس|اثنين|اتنين|قمر/.test(s)){
+    if(/صيام|خميس|اثنين|اتنين|قمر|صوم/.test(s)){
       const first=document.querySelector('#fast-list .fast-item');
       return first?('أقرب صيام: '+first.textContent.replace(/\s+/g,' ').trim()):'مفيش مناسبات صيام قريبة مسجلة دلوقتي.';
     }
-    if(/نصيح|ذكر|دعا|شجع/.test(s))return smartTip();
-    return smartTip();
+    if(/ذكر|اذكار|أذكار|صباح|مساء|نوم/.test(s)){
+      return `أذكارك النهارده واصلة ${toAr(sc.azPct)}%. افتح تبويب "الأذكار" تحت وكمّل الباقي، كل ذِكر بياخد ثواني بس.`;
+    }
+    if(/صلا|صلو|فجر|ظهر|عصر|مغرب|عشا|اذان|أذان/.test(s)){
+      const nx=$('#next')?$('#next').textContent:'...';
+      const lf=$('#left')?$('#left').textContent:'';
+      return `سجلت ${toAr(sc.prDone)} من ٥ صلوات النهارده. الصلاة القادمة: ${nx} (${lf}).`;
+    }
+    if(/شكر|تمام|حلو|تسلم|عاش/.test(s)){
+      return 'العفو يا سيدي، أنا دايماً جنبك لو احتجت أي مساعدة أو تذكير!';
+    }
+    if(/نصيح|دعا|شجع|زهق|تعب|ملل/.test(s))return smartTip();
+    return `فهمت إنك بتسأل عن "${q}". حالياً أنا بقدر أتابع معاك: إنجازك اليومي (${toAr(sc.total)}%)، الصلوات، الأذكار، خطة الحفظ، والصيام. جرّب تسألني عن أي واحدة منهم!`;
   }
 
   function pushMsg(text, who){
@@ -1654,6 +1668,11 @@ renderKPI();
   inp.onkeydown=e=>{if(e.key==='Enter')send()};
   document.querySelectorAll('.b-quick button').forEach(b=>b.onclick=()=>send(b.textContent));
 
+  // السماح لباقي التطبيق بإرسال تفاعل فوري للغيمة
+  window.buddyReact=function(msg){
+    if(modal&&!modal.classList.contains('open'))showCloud(msg, 5500);
+  };
+
   // عرض غيمة ترحيبية بعد ثانيتين، ثم اقتراح كل 3 دقائق أثناء فتح التطبيق
   setTimeout(()=>showCloud(smartTip(), 8000), 2200);
   setInterval(()=>{
@@ -1672,29 +1691,36 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   </div>
   <button id="buddy-btn" aria-label="المساعد الذكي" title="اسحبني لأي مكان أو اضغط عليّ">
     <span id="buddy-badge"></span>
-    <!-- رسم SVG لشاب لطيف مبتسم -->
-    <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- ياقة الجلابية/القميص -->
-      <path d="M16 58c0-10 7-15 16-15s16 5 16 15" fill="#9a6f24"/>
-      <path d="M27 43l5 7 5-7" fill="#fffaf0"/>
+    <!-- رسم SVG لشاب عصري عادي مبتسم -->
+    <svg width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- تيشيرت / جاكيت كاجوال -->
+      <path d="M14 59c0-10.5 7.5-16 18-16s18 5.5 18 16" fill="#334155"/>
+      <path d="M24 43l8 11 8-11" fill="#f8fafc"/>
+      <path d="M27 43l5 6 5-6" fill="#e2e8f0"/>
+      <!-- الرقبة -->
+      <rect x="27" y="38" width="10" height="8" rx="3" fill="#eab98a"/>
+      <!-- الأذنان -->
+      <circle cx="17.5" cy="29" r="3.2" fill="#eab98a"/>
+      <circle cx="46.5" cy="29" r="3.2" fill="#eab98a"/>
       <!-- الوجه -->
-      <circle cx="32" cy="29" r="15" fill="#f5cfa0" stroke="#c89a64" stroke-width="1.2"/>
-      <!-- الشعر / الطاقية -->
-      <path d="M17 26c0-10 6.5-16 15-16s15 6 15 16c-3-4-8-6-15-6s-12 2-15 6z" fill="#3a2818"/>
-      <!-- طاقية بيضاء خفيفة -->
-      <path d="M19 20c1.5-6.5 6.5-10 13-10s11.5 3.5 13 10c-4-2-8.5-3-13-3s-9 1-13 3z" fill="#fffaf0" stroke="#dfc99b" stroke-width="1"/>
+      <circle cx="32" cy="28" r="14.5" fill="#f3c89c" stroke="#d4a06d" stroke-width="1"/>
+      <!-- شعر عصري (سلايد / كاجوال) -->
+      <path d="M16.5 26c0-9.5 6.5-16.5 16-16.5 7.5 0 13.5 4.2 15 11.5.5 2.2 0 4.5-1 6-1.5-5-4.5-8.5-9.5-9.5-3.5-.7-7.5 0-11 1.5-4.5 1.8-7.5 3.5-9.5 7z" fill="#2c1d11"/>
+      <path d="M21 14c3-2.5 8-4 13-3.2 4 .6 7.5 2.5 9.5 5.2-3.5-1.5-8-2.2-13-1.5-4 .5-7.5 1.5-9.5-.5z" fill="#3e2a1a"/>
+      <!-- الحواجب -->
+      <path d="M23.5 24.5c1.5-1 4-1 5.5 0" stroke="#2c1d11" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M35 24.5c1.5-1 4-1 5.5 0" stroke="#2c1d11" stroke-width="1.6" stroke-linecap="round"/>
       <!-- العينان -->
       <g class="b-eye">
-        <circle cx="26.5" cy="29" r="2.2" fill="#241a0d"/>
-        <circle cx="37.5" cy="29" r="2.2" fill="#241a0d"/>
-        <circle cx="27.2" cy="28.3" r=".7" fill="#fff"/>
-        <circle cx="38.2" cy="28.3" r=".7" fill="#fff"/>
+        <circle cx="26.5" cy="28.5" r="2.2" fill="#1e293b"/>
+        <circle cx="37.5" cy="28.5" r="2.2" fill="#1e293b"/>
+        <circle cx="27.2" cy="27.8" r=".75" fill="#fff"/>
+        <circle cx="38.2" cy="27.8" r=".75" fill="#fff"/>
       </g>
-      <!-- الخدان -->
-      <circle cx="22.5" cy="33" r="2.2" fill="#e89a78" opacity=".45"/>
-      <circle cx="41.5" cy="33" r="2.2" fill="#e89a78" opacity=".45"/>
+      <!-- دقن خفيفة خفيفة (stubble) بتدي شكل شاب طبيعي -->
+      <path d="M20.5 32.5c0 6.5 5 10 11.5 10s11.5-3.5 11.5-10c-1.5 2.5-4.5 4-11.5 4s-10-1.5-11.5-4z" fill="#2c1d11" opacity=".12"/>
       <!-- الابتسامة -->
-      <path d="M27 35.5c2 2.5 8 2.5 10 0" stroke="#7a4e28" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M27.5 35c2 2.2 7 2.2 9 0" stroke="#7a4e28" stroke-width="1.8" stroke-linecap="round"/>
     </svg>
   </button>
 </div>
