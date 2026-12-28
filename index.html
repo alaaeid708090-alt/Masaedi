@@ -518,6 +518,9 @@ body.fsm .ln{line-height:1.85}
         <label><span>الجلسة ٣</span><input type="time" id="hf-t2"></label>
         <label><span>الجلسة ٤</span><input type="time" id="hf-t3"></label>
       </div>
+      <label id="hf-restart-row" style="display:none;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="hf-restart"> <span>ابدأ الخطة من اليوم الأول</span>
+      </label>
       <button class="p" id="hf-save" style="width:100%;margin-top:10px">حفظ الخطة</button>
     </div>
 
@@ -623,6 +626,7 @@ function renderPrayers(){
   $('#prayers').innerHTML=NAMES.map((n,i)=>
     `<div class="row"><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}> ${n[1]}</label><span class="mu">${times?times[n[0]]:'--:--'}</span></div>`).join('');
   document.querySelectorAll('#prayers input').forEach(c=>c.onchange=()=>{
+    if(rollDay()){renderPrayers();return}
     done[c.dataset.i]=c.checked?1:0;save('done:'+day(),done);if(typeof renderKPI==='function')renderKPI();if(c.checked&&window.buddyReact)window.buddyReact('تقبل الله منك! عاش يا بطل 🤲')});
 }
 function tick(){
@@ -736,7 +740,18 @@ const cached=load('times',null);
 if(cached&&cached.day===day())times=cached.t;
 renderPrayers();tick();
 if(!times)getLoc(false);
-setInterval(tick,30000);
+setInterval(()=>{rollDay();tick()},30000);
+// عند بداية يوم جديد والتطبيق مفتوح: نعيد رسم كل بيانات اليوم ونحدّث المواقيت
+let curDay=day();
+function rollDay(){
+  if(curDay===day())return false;
+  curDay=day();
+  renderPrayers();renderPg();renderTasks();renderAzkar();renderFasting();renderKPI();
+  if($('#hf-setup').style.display==='none')renderHifz();
+  getLoc(false);
+  return true;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay();tick()}});
 
 // ================= المصحف الذهبي =================
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -1299,6 +1314,7 @@ function renderAzkar(){
   }).join('');
   document.querySelectorAll('#az-list .az-card').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.i,s=getAzState();
+    if(rollDay())return;
     if(s[i]>0){s[i]--;saveAzState(s);renderAzkar();if(typeof renderKPI==='function')renderKPI();}
   });
 }
@@ -1314,6 +1330,7 @@ renderAzkar();
 const HF_TASKS=[['n','الحفظ الجديد'],['a','الماضي التصاعدي'],['d','الماضي التنازلي']];
 function getHifzPlan(){const p=load('hf_plan',null);return p&&p.days?p:null}
 function hfList(a,b){const r=[],st=a<=b?1:-1;for(let i=a;i!==b+st;i+=st)r.push(i);return r}
+function hfElapsed(p){return Math.max(1,Math.floor((new Date(day())-new Date(p.startDay))/864e5)+1)}
 function hfToday(r,el,d){
   const l=hfList(r.a,r.b),ch=Math.max(1,Math.ceil(l.length/d));
   const cycles=Math.ceil(l.length/ch),i=(el-1)%cycles;
@@ -1339,7 +1356,7 @@ function renderHifz(){
   setup.style.display='none';summ.style.display='block';
   $('#hf-edit-btn').style.display='inline-block';
 
-  const el=Math.max(1,Math.floor((new Date(day())-new Date(p.startDay))/864e5)+1);
+  const el=hfElapsed(p);
   const nm=l=>l.map(sname).join(' ، ')||'—';
   const aL=hfToday(p.asc,el,p.days),dL=hfToday(p.desc,el,p.days);
   const newDay=Math.min(el,p.days);
@@ -1366,6 +1383,7 @@ function renderHifz(){
           <input type="checkbox" data-k="${key}" ${td.c[key]?'checked':''}> <span>${t[1]}</span></label></div>`;
       }).join('')+`</div>`).join('');
   document.querySelectorAll('#hf-sessions input').forEach(c=>c.onchange=()=>{
+    if(rollDay())return;
     const t=getHifzToday();t.c[c.dataset.k]=c.checked;save('hf_day:'+day(),t);
     renderKPI();
     if(c.checked&&window.buddyReact)window.buddyReact('ممتاز! ربنا يثبّت حفظك ويبارك في وقتك 📖');
@@ -1379,9 +1397,12 @@ $('#hf-edit-btn').onclick=()=>{
     $('#hf-asc-a').value=p.asc.a;$('#hf-asc-b').value=p.asc.b;
     $('#hf-desc-a').value=p.desc.a;$('#hf-desc-b').value=p.desc.b;
     for(let i=0;i<4;i++)$('#hf-t'+i).value=(p.slots||[])[i]||'';
+    $('#hf-restart-row').style.display='flex';
+    $('#hf-restart').checked=hfElapsed(p)>p.days;
   }
   $('#hf-setup').style.display='block';$('#hf-summary').style.display='none';
 };
+$('#hf-new-s').onchange=()=>{const p=getHifzPlan();if(p)$('#hf-restart').checked=+$('#hf-new-s').value!==p.newS||hfElapsed(p)>p.days};
 $('#hf-save').onclick=()=>{
   const old=getHifzPlan();
   const plan={
@@ -1390,7 +1411,7 @@ $('#hf-save').onclick=()=>{
     asc:{a:+$('#hf-asc-a').value,b:+$('#hf-asc-b').value},
     desc:{a:+$('#hf-desc-a').value,b:+$('#hf-desc-b').value},
     slots:[0,1,2,3].map(i=>$('#hf-t'+i).value||''),
-    startDay:(old&&old.startDay)||day()
+    startDay:(old&&!$('#hf-restart').checked&&old.startDay)||day()
   };
   save('hf_plan',plan);renderHifz();renderKPI();
 };
@@ -1403,22 +1424,39 @@ function getHijriParts(date){
     const d=+(parts.find(x=>x.type==='day')||{}).value;
     const m=(parts.find(x=>x.type==='month')||{}).value||'';
     const arFmt=new Intl.DateTimeFormat('ar-EG-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'});
-    return {day:d,month:m,label:arFmt.format(date)};
-  }catch(e){return {day:0,month:'',label:''}}
+    const mn=+new Intl.DateTimeFormat('en-u-ca-islamic',{month:'numeric'}).formatToParts(date).find(x=>x.type==='month').value;
+    return {day:d,month:m,mn,label:arFmt.format(date)};
+  }catch(e){return {day:0,month:'',mn:0,label:''}}
+}
+// العيدان وأيام التشريق: لا صيام فيها
+function noFastReason(h){
+  if(h.mn===10&&h.day===1)return 'عيد الفطر';
+  if(h.mn===12&&h.day===10)return 'عيد الأضحى';
+  if(h.mn===12&&h.day>=11&&h.day<=13)return 'أيام التشريق';
+  return '';
+}
+function fastReasons(dt){
+  const h=getHijriParts(dt),wd=dt.getDay(),r=[];
+  if(noFastReason(h))return r;
+  if(h.mn===9)return ['رمضان ('+toAr(h.day)+')'];
+  if(h.mn===12&&h.day===9)r.push('يوم عرفة');
+  if(h.mn===1&&h.day===9)r.push('تاسوعاء');
+  if(h.mn===1&&h.day===10)r.push('عاشوراء');
+  if(wd===1)r.push('الإثنين');
+  if(wd===4)r.push('الخميس');
+  if([13,14,15].includes(h.day))r.push('الأيام القمرية ('+toAr(h.day)+')');
+  return r;
 }
 function renderFasting(){
   const now=new Date();
   const h=getHijriParts(now);
   $('#hijri-date').textContent=h.label||'';
   const items=[];
+  const nf=noFastReason(h);
+  const note=nf?`<div class="fast-item"><span>${nf}: لا صيام فيه</span><span class="fast-badge today">اليوم</span></div>`:'';
   for(let i=0;i<=10;i++){
     const dt=new Date(now);dt.setDate(now.getDate()+i);
-    const wd=dt.getDay();
-    const hd=getHijriParts(dt);
-    const reasons=[];
-    if(wd===1)reasons.push('الإثنين');
-    if(wd===4)reasons.push('الخميس');
-    if([13,14,15].includes(hd.day))reasons.push('الأيام القمرية ('+toAr(hd.day)+')');
+    const reasons=fastReasons(dt);
     if(reasons.length){
       const when=i===0?'اليوم':(i===1?'غداً':dt.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'short'}));
       items.push(`<div class="fast-item">
@@ -1428,7 +1466,7 @@ function renderFasting(){
     }
     if(items.length>=4)break;
   }
-  $('#fast-list').innerHTML=items.join('')||'<div class="mu">لا توجد مناسبات صيام قريبة</div>';
+  $('#fast-list').innerHTML=(note+items.join(''))||'<div class="mu">لا توجد مناسبات صيام قريبة</div>';
 }
 
 // ================= لوحة KPI =================
@@ -1527,7 +1565,6 @@ renderKPI();
     dragging=true; moved=false;
     const r=wrap.getBoundingClientRect();
     sx=cx; sy=cy; ox=r.left; oy=r.top;
-    wrap.style.bottom='auto';
     wrap.style.transition='none';
   }
   function moveDrag(cx,cy){
@@ -1535,6 +1572,7 @@ renderKPI();
     const dx=cx-sx, dy=cy-sy;
     if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
     if(!moved)return;
+    wrap.style.bottom='auto';
     const maxX=window.innerWidth-wrap.offsetWidth-6;
     const maxY=window.innerHeight-76;
     const nx=Math.max(6,Math.min(maxX,ox+dx));
@@ -1578,9 +1616,9 @@ renderKPI();
     if(sc.total>=80)tips.push('ما شاء الله! إنجازك النهارده ممتاز، ربنا يثبتك.');
     tips.push('تذكير لطيف: استغفر الله العظيم وأتوب إليه.');
     tips.push('لو حسيت بتعب، صلِّ على النبي ﷺ وكمّل بهدوء.');
-    const wd=new Date().getDay();
-    if(wd===0)tips.push('بكرا الإثنين، لو ناوي تصوم افتكر تتسحر!');
-    if(wd===3)tips.push('بكرا الخميس، فرصة حلوة للصيام.');
+    const tm=new Date();tm.setDate(tm.getDate()+1);
+    const tr=fastReasons(tm);
+    if(tr.length)tips.push(`بكرا ${tr.join(' + ')}، لو ناوي تصوم افتكر تتسحر!`);
     return tips[Math.floor(Math.random()*tips.length)];
   }
 
@@ -1603,7 +1641,9 @@ renderKPI();
       return `إنجازك النهارده ${toAr(sc.total)}%: صلوات (${toAr(sc.prDone)}/٥)، أذكار (${toAr(sc.azPct)}%)، وحفظ وماضي (${toAr(sc.hfPct)}%). `+(sc.total>=80?'عاش يا بطل، ممتاز جداً!':sc.total>=45?'تقدّم حلو، كمّل اللي فاضل!':'لسه في وقت، ابدأ دلوقتي بحاجة بسيطة.');
     }
     if(/صيام|خميس|اثنين|اتنين|قمر|صوم/.test(s)){
-      const first=document.querySelector('#fast-list .fast-item');
+      const nf=noFastReason(getHijriParts(new Date()));
+      const first=document.querySelectorAll('#fast-list .fast-item')[nf?1:0];
+      if(nf)return `النهارده ${nf}، ومفيش صيام فيه.`+(first?' أقرب صيام: '+first.textContent.replace(/\s+/g,' ').trim():'');
       return first?('أقرب صيام: '+first.textContent.replace(/\s+/g,' ').trim()):'مفيش مناسبات صيام قريبة مسجلة دلوقتي.';
     }
     if(/صلا|صلو|فجر|ظهر|عصر|مغرب|عشا|اذان|أذان/.test(s)){
