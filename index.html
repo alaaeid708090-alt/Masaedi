@@ -518,28 +518,28 @@ body.fsm .ln{line-height:1.85}
 
     <div id="hf-setup">
       <div class="hf-form">
-        <label class="full"><span>عدد الأيام (لكل المسارات)</span><input type="number" id="hf-days" min="1" value="10"></label>
+        <b class="full">١) الجديد</b>
+        <label class="full"><span>السورة</span><select id="hf-new-s"></select></label>
+        <label><span>من صفحة</span><select id="hf-new-p"></select></label>
+        <label><span>إلى صفحة</span><select id="hf-new-q"></select></label>
 
-        <b class="full">١) الحفظ الجديد</b>
-        <label class="full"><span>واقف في سورة</span><select id="hf-new-s"></select></label>
+        <b class="full">٢) الماضي التنازلي (سورة كل حلقة)</b>
+        <label class="full"><span>السورة</span><select id="hf-desc"></select></label>
 
-        <b class="full">٢) الماضي التصاعدي</b>
+        <b class="full">٣) الماضي التصاعدي (ربع جزء كل حلقة)</b>
         <label><span>من سورة</span><select id="hf-asc-a"></select></label>
         <label><span>إلى سورة</span><select id="hf-asc-b"></select></label>
 
-        <b class="full">٣) الماضي التنازلي</b>
-        <label><span>من سورة</span><select id="hf-desc-a"></select></label>
-        <label><span>إلى سورة</span><select id="hf-desc-b"></select></label>
+        <b class="full">٤) الحلقة</b>
+        <div class="full day-chips" id="hf-hdays"></div>
+        <label class="full"><span>بتخلص الساعة</span><input type="time" id="hf-end"></label>
 
-        <b class="full">٤) أوقات فراغك (٤ جلسات)</b>
-        <label><span>الجلسة ١</span><input type="time" id="hf-t0"></label>
-        <label><span>الجلسة ٢</span><input type="time" id="hf-t1"></label>
-        <label><span>الجلسة ٣</span><input type="time" id="hf-t2"></label>
-        <label><span>الجلسة ٤</span><input type="time" id="hf-t3"></label>
+        <b class="full">٥) مواعيد الجلسات</b>
+        <label><span>الجديد</span><input type="time" id="hf-t0"></label>
+        <label><span>التنازلي</span><input type="time" id="hf-t1"></label>
+        <label><span>التصاعدي</span><input type="time" id="hf-t2"></label>
+        <label><span>تسميع من الذاكرة</span><input type="time" id="hf-t3"></label>
       </div>
-      <label id="hf-restart-row" style="display:none;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer">
-        <input type="checkbox" id="hf-restart"> <span>ابدأ الخطة من اليوم الأول</span>
-      </label>
       <button class="p" id="hf-save" style="width:100%;margin-top:10px">حفظ الخطة</button>
     </div>
 
@@ -624,6 +624,7 @@ body.fsm .ln{line-height:1.85}
       <label class="full"><span>الموعد</span><input type="text" id="lf-x" placeholder="مثلاً: الشغل"></label>
       <label><span>من</span><input type="time" id="lf-a"></label>
       <label><span>إلى</span><input type="time" id="lf-b"></label>
+      <label class="full"><span>تقدر تعمل حاجة في الوقت ده؟</span><select id="lf-u"><option value="">لأ، مشغول بالكامل</option><option value="work">أيوه، فيه وقت فاضي (زي الشغل)</option><option value="road">سماع وتسميع بس (مواصلات)</option></select></label>
       <div class="full day-chips" id="lf-d"></div>
       <button class="p full" id="lf-add">إضافة الموعد</button>
     </div>
@@ -634,13 +635,14 @@ body.fsm .ln{line-height:1.85}
       <label class="full"><span>الهدف</span><input type="text" id="lg-x" placeholder="مثلاً: أتعلم إنجليزي"></label>
       <label class="full"><span>الخطوات بالترتيب، كل خطوة في سطر</span><textarea id="lg-s" rows="4" placeholder="أحدد مستواي باختبار&#10;أذاكر الدرس الأول&#10;أحفظ ٢٠ كلمة"></textarea></label>
       <label><span>مدة الجلسة (دقايق)</span><input type="number" id="lg-m" min="5" max="240"></label>
-      <label><span>أنسب وقت</span><select id="lg-w"><option value="any">أي وقت</option><option value="m">الصبح</option><option value="a">بعد الظهر</option><option value="e">بالليل</option></select></label>
+      <label><span>أنسب وقت</span><select id="lg-w"><option value="any">أي وقت</option><option value="m">الصبح</option><option value="a">بعد الظهر</option><option value="e">بالليل</option><option value="work">وقت الفراغ في الشغل</option><option value="r1">في المواصلات الصبح</option><option value="r2">في المواصلات وأنا راجع</option></select></label>
+      <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="lg-rep" style="width:24px;height:24px;flex:none"><span>عادة بتتكرر (من غير خطوات)</span></label>
       <div class="full day-chips" id="lg-d"></div>
       <button class="p full" id="lg-add">إضافة الهدف</button>
     </div>
 
     <div class="hf-form"><b class="full">نسخة احتياطية من كل بياناتك</b></div>
-    <div class="now-btns"><button id="bk-out">تنزيل نسخة</button><button id="bk-in">استرجاع نسخة</button><input type="file" id="bk-file" accept=".json,application/json" style="display:none"></div>
+    <div class="now-btns"><button id="bk-out">تنزيل نسخة</button><button id="bk-in">استرجاع نسخة أو خطة</button><input type="file" id="bk-file" accept=".json,application/json" style="display:none"></div>
   </div>
 </div>
 
@@ -1387,62 +1389,97 @@ document.querySelectorAll('.az-tabs button').forEach(b=>b.onclick=()=>{
 $('#az-reset').onclick=()=>{saveAzState(AZKAR[azKey].map(x=>x.c));renderAzkar();if(typeof renderKPI==='function')renderKPI()};
 renderAzkar();
 
-// ================= خطة الحفظ والماضي (جديد + تصاعدي + تنازلي) =================
-const HF_TASKS=[['n','الحفظ الجديد'],['a','الماضي التصاعدي'],['d','الماضي التنازلي']];
-function getHifzPlan(){const p=load('hf_plan',null);return p&&p.days?p:null}
-function hfList(a,b){const r=[],st=a<=b?1:-1;for(let i=a;i!==b+st;i+=st)r.push(i);return r}
-function hfElapsed(p){return Math.max(1,Math.floor((new Date(day())-new Date(p.startDay))/864e5)+1)}
-function hfToday(r,el,d){
-  const l=hfList(r.a,r.b),ch=Math.max(1,Math.ceil(l.length/d));
-  const cycles=Math.ceil(l.length/ch),i=(el-1)%cycles;
-  return l.slice(i*ch,(i+1)*ch);
+// ================= خطة الحفظ حسب الحلقة (جديد + تنازلي + تصاعدي) =================
+// أول وآخر صفحة لكل سورة في مصحف المدينة
+const SP=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604],EP=[1,49,76,106,127,150,176,186,207,221,235,248,255,261,267,281,293,304,312,321,331,341,349,359,366,376,385,396,404,410,414,417,427,434,440,445,452,458,467,476,482,489,495,498,502,506,510,515,517,520,523,525,528,531,534,537,541,545,548,551,552,554,555,557,559,561,564,566,568,570,571,573,575,577,578,580,581,583,584,585,586,587,589,589,590,591,592,592,594,594,595,596,596,596,597,597,598,599,599,600,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+const HF_DAYS=[[6,'س'],[0,'ح'],[1,'ن'],[2,'ث'],[3,'ر'],[4,'خ'],[5,'ج']];
+// n: الجديد (سورة ومن/إلى صفحة) • d: سورة التنازلي • a: التصاعدي من/إلى • at: آخر يوم اتغيّر فيه الورد
+function getHifzPlan(){const p=load('hf_plan',null);return p&&p.n&&p.a?p:null}
+function hfDays(on){return HF_DAYS.map(d=>`<button type="button" data-d="${d[0]}" class="${on.includes(d[0])?'on2':''}">${d[1]}</button>`).join('')}
+function hfKey(back){const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('en-CA')}
+const hfRange=(a,b)=>a===b?sname(a):sname(a)+' إلى '+sname(b);
+const hfPages=n=>n.p===n.q?'ص '+toAr(n.p):'ص '+toAr(n.p)+' و '+toAr(n.q);
+// ربع جزء تقريباً (٥ صفحات) صعوداً من السورة a بدون تخطّي أول المحفوظ
+function hfChunk(a,min){
+  if(a<min)a=114;
+  let b=a;while(b>min&&EP[a-1]-SP[b-2]+1<=6&&EP[a-1]-SP[b-1]+1<5)b--;
+  return {a,b};
 }
-function fillHfSelects(){
-  const ids=['hf-new-s','hf-asc-a','hf-asc-b','hf-desc-a','hf-desc-b'];
-  const defs={'hf-new-s':78,'hf-asc-a':114,'hf-asc-b':100,'hf-desc-a':2,'hf-desc-b':4};
-  ids.forEach(id=>{
-    const sel=$('#'+id);if(!sel)return;
-    const old=sel.value||defs[id];
-    let h='';
-    for(let n=1;n<=114;n++)h+=`<option value="${n}">${toAr(n)}. ${sname(n)}</option>`;
-    sel.innerHTML=h;sel.value=old;
-  });
+function hfNext(p){
+  const o=p.n,n=o.q<EP[o.s-1]?{s:o.s,p:o.q+1,q:Math.min(o.q+2,EP[o.s-1])}
+    :(s=>({s,p:SP[s-1],q:Math.min(SP[s-1]+1,EP[s-1])}))(o.s>1?o.s-1:114);
+  const min=Math.min(114,o.s+1);
+  return {...p,n,d:p.d>=114?min:p.d+1,a:hfChunk(p.a.b-1,min),at:day()};
 }
-function getHifzToday(){return load('hf_day:'+day(),{c:{}})}
+// كام يوم عدّى من آخر حلقة، وهل النهارده حلقة
+function hfPhase(p){
+  if(p.days.includes(new Date().getDay()))return 0;
+  for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()-i);if(p.days.includes(d.getDay()))return i}
+  return 1;
+}
+// حلقة عدّت ولسه ماقالش سمّع ولا لأ
+function hfDue(p){
+  if(!p.days.length)return false;
+  for(let i=0;i<=7;i++){
+    const k=hfKey(i);if(k<=p.at)return false;
+    const d=new Date();d.setDate(d.getDate()-i);
+    if(p.days.includes(d.getDay())&&(i>0||d.toTimeString().slice(0,5)>=p.end))return true;
+  }
+  return false;
+}
+function hfSessions(p){
+  const f=hfPhase(p),N=sname(p.n.s),two=p.n.p!==p.n.q;
+  const s0=f===0?['تسميع الجديد كامل قبل الحلقة',`${N} ${hfPages(p.n)} غيابي من غير ما تبص`,p.n.p]
+    :f===1?['حفظ الجديد: الصفحة الأولى',`${N} ص ${toAr(p.n.p)}`,p.n.p]
+    :f===2&&two?['حفظ الجديد: الصفحة التانية',`${N} ص ${toAr(p.n.q)}، وبعدها سمّع الأولى`,p.n.q]
+    :['تثبيت الجديد كله',`${N} ${hfPages(p.n)} غيابي مرتين`,p.n.p];
+  const v=f===0?'تسميع':'مراجعة';
+  return [s0,[v+' الماضي التنازلي',sname(p.d),SP[p.d-1]],[v+' الماضي التصاعدي',hfRange(p.a.a,p.a.b),SP[p.a.a-1]],
+    ['تسميع من الذاكرة',`${N} ${hfPages(p.n)}، وركّز على المواضع اللي بتغلط فيها`,p.n.p]]
+    .map((x,i)=>({i,x:x[0],sub:x[1],pg:x[2],t:(p.slots||[])[i]||''}));
+}
+function hfOpts(id,a,b,v,f){$(id).innerHTML=Array.from({length:b-a+1},(_,i)=>`<option value="${a+i}">${f(a+i)}</option>`).join('');$(id).value=v}
+function fillHfForm(p){
+  const o=p||{n:{s:78,p:582,q:583},d:79,a:{a:114,b:93},days:[0,3],end:'21:00',slots:['','','','']};
+  const nm=n=>toAr(n)+'. '+sname(n),pg=()=>{
+    const s=+$('#hf-new-s').value,same=s===o.n.s;
+    hfOpts('#hf-new-p',SP[s-1],EP[s-1],same?o.n.p:SP[s-1],toAr);hfOpts('#hf-new-q',SP[s-1],EP[s-1],same?o.n.q:Math.min(SP[s-1]+1,EP[s-1]),toAr);
+  };
+  hfOpts('#hf-new-s',1,114,o.n.s,nm);pg();$('#hf-new-s').onchange=pg;
+  hfOpts('#hf-desc',1,114,o.d,nm);hfOpts('#hf-asc-a',1,114,o.a.a,nm);hfOpts('#hf-asc-b',1,114,o.a.b,nm);
+  $('#hf-hdays').innerHTML=hfDays(o.days);
+  $('#hf-hdays').querySelectorAll('button').forEach(b=>b.onclick=()=>b.classList.toggle('on2'));
+  $('#hf-end').value=o.end;
+  for(let i=0;i<4;i++)$('#hf-t'+i).value=(o.slots||[])[i]||'';
+}
+// الأيام القديمة كانت ١٢ علامة في اليوم، والجديدة ٤ جلسات (n)
+function getHifzToday(){const t=load('hf_day:'+day(),null);return t&&t.n?t:{c:{},n:4}}
+function advanceHifz(ok){
+  const p=getHifzPlan();if(!p)return;
+  save('hf_plan',ok?hfNext(p):{...p,at:day()});renderHifz();renderKPI();
+}
+function openMushaf(pg){$('nav [data-t="quran"]').click();flipToPage(pg);window.scrollTo(0,0)}
 function renderHifz(){
-  fillHfSelects();
   const p=getHifzPlan();
   const setup=$('#hf-setup'),summ=$('#hf-summary');
-  if(!p){setup.style.display='block';summ.style.display='none';$('#hf-edit-btn').style.display='none';return}
-  setup.style.display='none';summ.style.display='block';
-  $('#hf-edit-btn').style.display='inline-block';
-
-  const el=hfElapsed(p);
-  const nm=l=>l.map(sname).join(' ، ')||'—';
-  const aL=hfToday(p.asc,el,p.days),dL=hfToday(p.desc,el,p.days);
-  const newDay=Math.min(el,p.days);
-  const newTxt=el>p.days?'✅ خلّصت مدة الحفظ الجديد، راجعها':`اليوم ${toAr(newDay)} من ${toAr(p.days)}`;
-  const txt={
-    n:`${sname(p.newS)} (${newTxt})`,
-    a:nm(aL),
-    d:nm(dL)
-  };
+  $('#hf-edit-btn').style.display=p?'inline-block':'none';
+  setup.style.display=p?'none':'block';summ.style.display=p?'block':'none';
+  if(!p){fillHfForm(null);return}
+  const f=hfPhase(p);
   $('#hf-status-box').innerHTML=
-    `<div><b>🆕 الحفظ الجديد:</b> ${txt.n}</div>`+
-    `<div><b>⬆️ التصاعدي النهارده:</b> ${txt.a}</div>`+
-    `<div><b>⬇️ التنازلي النهارده:</b> ${txt.d}</div>`;
-
-  const slots=(p.slots||[]).map((t,i)=>({t,i}));
-  slots.sort((x,y)=>(x.t||'99:99').localeCompare(y.t||'99:99'));
+    `<div><b>${f===0?'🕌 الحلقة النهارده، راجع كل وِردك':'وِرد الحلقة الجاية'}</b></div>`+
+    `<div><b>🆕 الجديد:</b> ${sname(p.n.s)} ${hfPages(p.n)}</div>`+
+    `<div><b>⬇️ التنازلي:</b> ${sname(p.d)}</div>`+
+    `<div><b>⬆️ التصاعدي:</b> ${hfRange(p.a.a,p.a.b)}</div>`+
+    `<div class="now-btns"><button id="hf-next">سمّعت، هات الوِرد الجديد</button></div>`;
+  $('#hf-next').onclick=()=>{if(confirm('ننقل على الوِرد اللي بعده في الجديد والماضي؟'))advanceHifz(true)};
   const td=getHifzToday();
-  $('#hf-sessions').innerHTML=slots.map((s,idx)=>
-    `<div style="border:1px solid var(--gold-soft);border-radius:10px;padding:8px 10px;margin-bottom:8px">
-      <div style="font-weight:700;color:var(--gold-tx);margin-bottom:4px">الجلسة ${toAr(idx+1)} ${s.t?'— '+s.t:''}</div>`+
-      HF_TASKS.map(t=>{
-        const key=idx+'_'+t[0];
-        return `<div class="hf-row"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-          <input type="checkbox" data-k="${key}" ${td.c[key]?'checked':''}> <span>${t[1]}</span></label></div>`;
-      }).join('')+`</div>`).join('');
+  $('#hf-sessions').innerHTML=hfSessions(p).map(s=>
+    `<div class="hf-row"><label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+      <input type="checkbox" data-k="${s.i}" ${td.c[s.i]?'checked':''} style="flex:none">
+      <span><b>${s.x}</b>${s.t?` <span class="mu">${s.t}</span>`:''}<br><span class="mu">${s.sub}</span></span></label>
+      <button data-pg="${s.pg}" aria-label="افتح في المصحف">📖</button></div>`).join('');
+  $('#hf-sessions').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>openMushaf(+b.dataset.pg));
   document.querySelectorAll('#hf-sessions input').forEach(c=>c.onchange=()=>{
     if(rollDay())return;
     const t=getHifzToday();t.c[c.dataset.k]=c.checked;save('hf_day:'+day(),t);
@@ -1450,31 +1487,16 @@ function renderHifz(){
     if(c.checked&&window.buddyReact)window.buddyReact('ممتاز! ربنا يثبّت حفظك ويبارك في وقتك 📖');
   });
 }
-$('#hf-edit-btn').onclick=()=>{
-  const p=getHifzPlan();
-  if(p){
-    $('#hf-days').value=p.days;
-    $('#hf-new-s').value=p.newS;
-    $('#hf-asc-a').value=p.asc.a;$('#hf-asc-b').value=p.asc.b;
-    $('#hf-desc-a').value=p.desc.a;$('#hf-desc-b').value=p.desc.b;
-    for(let i=0;i<4;i++)$('#hf-t'+i).value=(p.slots||[])[i]||'';
-    $('#hf-restart-row').style.display='flex';
-    $('#hf-restart').checked=hfElapsed(p)>p.days;
-  }
-  $('#hf-setup').style.display='block';$('#hf-summary').style.display='none';
-};
-$('#hf-new-s').onchange=()=>{const p=getHifzPlan();if(p)$('#hf-restart').checked=+$('#hf-new-s').value!==p.newS||hfElapsed(p)>p.days};
+$('#hf-edit-btn').onclick=()=>{fillHfForm(getHifzPlan());$('#hf-setup').style.display='block';$('#hf-summary').style.display='none'};
 $('#hf-save').onclick=()=>{
-  const old=getHifzPlan();
-  const plan={
-    days:Math.max(1,+$('#hf-days').value||1),
-    newS:+$('#hf-new-s').value,
-    asc:{a:+$('#hf-asc-a').value,b:+$('#hf-asc-b').value},
-    desc:{a:+$('#hf-desc-a').value,b:+$('#hf-desc-b').value},
-    slots:[0,1,2,3].map(i=>$('#hf-t'+i).value||''),
-    startDay:(old&&!$('#hf-restart').checked&&old.startDay)||day()
-  };
-  save('hf_plan',plan);renderHifz();renderKPI();
+  const old=getHifzPlan(),v=id=>+$(id).value,p=v('#hf-new-p');
+  save('hf_plan',{
+    n:{s:v('#hf-new-s'),p,q:Math.max(p,v('#hf-new-q'))},d:v('#hf-desc'),
+    a:{a:Math.max(v('#hf-asc-a'),v('#hf-asc-b')),b:Math.min(v('#hf-asc-a'),v('#hf-asc-b'))},
+    days:[...$('#hf-hdays').querySelectorAll('.on2')].map(b=>+b.dataset.d),end:$('#hf-end').value||'21:00',
+    slots:[0,1,2,3].map(i=>$('#hf-t'+i).value||''),at:(old&&old.at)||hfKey(1)
+  });
+  renderHifz();renderKPI();
 };
 
 // ================= تذكير الصيام =================
@@ -1545,7 +1567,7 @@ function dayScore(ds){
   const azPct=azTotal?azDone/azTotal:0;
 
   const hf=load('hf_day:'+ds,{c:{}});
-  const hfPct=Math.min(1,Object.values(hf.c||{}).filter(Boolean).length/12);
+  const hfPct=Math.min(1,Object.values(hf.c||{}).filter(Boolean).length/(hf.n||12));
 
   const total=Math.round((prPct*40)+(azPct*30)+(hfPct*30));
   return {prDone,azPct:Math.round(azPct*100),hfPct:Math.round(hfPct*100),total};
@@ -1618,7 +1640,7 @@ renderKPI();
     const T=k=>times?mins(times[k]):null;
     L.fixed.forEach(f=>{
       if(st.skip['f'+f.id])return;
-      const a=mins(f.a),b=mins(f.b),o={id:'f'+f.id,kind:'fix',x:f.x};
+      const a=mins(f.a),b=mins(f.b),o={id:'f'+f.id,kind:'fix',x:f.x,use:f.use||''};
       if(b>a){if(f.days.includes(wd))fixed.push({...o,from:a,to:b})}
       else{
         if(f.days.includes(wd))fixed.push({...o,from:a,to:1440});
@@ -1635,17 +1657,17 @@ renderKPI();
      ['sleep','أذكار النوم',end-30,end]].forEach(z=>items.push({id:'z'+z[0],kind:'az',k:z[0],x:z[1],from:z[2],to:z[3],m:10,pri:1,done:azd(z[0])}));
     const hp=getHifzPlan();
     if(hp){
-      const c=getHifzToday().c,el=hfElapsed(hp);
-      const sub='الجديد: '+sname(hp.newS)+' • الماضي: '+[...hfToday(hp.asc,el,hp.days),...hfToday(hp.desc,el,hp.days)].map(sname).join('، ');
-      (hp.slots||[]).slice().sort((x,y)=>(x||'99:99').localeCompare(y||'99:99')).forEach((t,i)=>{
-        if(t)items.push({id:'h'+i,kind:'hifz',i,x:'جلسة الحفظ '+toAr(i+1),sub,from:mins(t),to:end,m:30,pri:2,focus:1,done:HF_TASKS.every(q=>c[i+'_'+q[0]])});
+      const c=getHifzToday().c;
+      hfSessions(hp).forEach(s=>{
+        if(s.t)items.push({id:'h'+s.i,kind:'hifz',i:s.i,pg:s.pg,x:s.x,sub:s.sub,from:mins(s.t),to:end,m:30,pri:2,focus:1,done:!!c[s.i]});
       });
+      if(hfDue(hp))items.push({id:'ward',kind:'ward',x:'سمّعت وِرد الحلقة؟',sub:'لو سمّعت، هجهّزلك الوِرد اللي بعده',from:wake,to:end,m:5,pri:1.5,done:false});
     }
-    const W={any:wake,m:wake,a:720,e:1080};
+    const W={any:wake,m:wake,a:720,e:1080,work:wake,r1:wake,r2:720};
     L.goals.forEach((g,i)=>{
       const k=g.steps.findIndex(s=>!s.d);
-      if(!g.days.includes(wd)||(g.steps.length?k<0:g.d))return;
-      items.push({id:'g'+g.id,kind:'goal',g:g.id,x:g.steps.length?g.steps[k].t:g.x,sub:g.steps.length?`هدف: ${g.x} (خطوة ${toAr(k+1)} من ${toAr(g.steps.length)})`:'هدف',from:Math.max(wake,W[g.w]),to:end,m:g.m,pri:3+i,focus:1,done:!!st.done['g'+g.id]});
+      if(g.off||!g.days.includes(wd)||(g.steps.length?k<0:g.d&&!g.rep))return;
+      items.push({id:'g'+g.id,kind:'goal',g:g.id,w:g.w,rep:g.rep,x:g.steps.length?g.steps[k].t:g.x,sub:g.steps.length?`هدف: ${g.x} (خطوة ${toAr(k+1)} من ${toAr(g.steps.length)})`:g.rep?'عادة متكررة':'هدف',from:Math.max(wake,W[g.w]),to:g.w==='r1'?720:end,m:g.m,pri:3+i,focus:1,done:!!st.done['g'+g.id]});
     });
     tasks.forEach((t,i)=>items.push({id:'t'+t.x,kind:'task',i,x:t.x,sub:'من قائمة المهام',from:wake,to:end,m:15,pri:100+i,done:t.d===day()}));
     return {L,st,items:items.filter(x=>!st.skip[x.id]),fixed,wake,sl,end};
@@ -1655,17 +1677,26 @@ renderKPI();
   // أقرب موعد لا يتحرك بعد اللحظة t
   const nextHard=(M,t)=>Math.min(M.end,...M.fixed.map(f=>f.from).filter(f=>f>t),...M.items.filter(x=>x.kind==='pray'&&!x.done).map(x=>x.from).filter(f=>f>t));
 
+  // إيه اللي ينفع هنا: البيت، أو الشغل وقت الفراغ، أو المواصلات
+  const fits=(x,f)=>{
+    const road=x.w==='r1'||x.w==='r2';
+    if(!f)return !road&&x.w!=='work';
+    if(!f.use)return false;
+    if(x.kind==='az'||x.kind==='hifz')return true;
+    return f.use==='road'?road:x.kind!=='ward'&&!road&&x.w!=='e'&&x.w!=='m';
+  };
   function pick(M,t){
     const p=M.items.find(x=>x.kind==='pray'&&open(M,x,t));
     if(p)return p;
-    const f=M.fixed.find(f=>f.from<=t&&t<f.to);
-    if(f)return f;
+    const f=M.fixed.find(f=>f.from<=t&&t<f.to&&!f.use)||M.fixed.find(f=>f.from<=t&&t<f.to);
+    if(f&&(!f.use||t<M.wake||t>=M.end))return f;
     if(t<M.wake||t>=M.end)return {id:'sleep',kind:'sleep',x:t<M.sl-1440?'الوقت اتأخر، جهّز نفسك للنوم':'وقت النوم والراحة'};
-    const s=M.st.started&&M.items.find(x=>x.id===M.st.started.id&&!x.done&&!(M.st.snooze[x.id]>t));
+    const s=M.st.started&&M.items.find(x=>x.id===M.st.started.id&&!x.done&&fits(x,f)&&!(M.st.snooze[x.id]>t));
     if(s)return s;
-    const gap=nextHard(M,t)-t,rest=M.st.rest>t;
-    const c=M.items.filter(x=>x.kind!=='pray'&&open(M,x,t)&&(x.kind==='az'||(x.m<=gap&&!rest))).sort((a,b)=>a.pri-b.pri||a.from-b.from)[0];
-    if(c)return c;
+    const gap=Math.min(nextHard(M,t),f?f.to:1440)-t,rest=M.st.rest>t;
+    const c=M.items.filter(x=>x.kind!=='pray'&&open(M,x,t)&&fits(x,f)&&(x.kind==='az'||(x.m<=gap&&!rest))).sort((a,b)=>a.pri-b.pri||a.from-b.from)[0];
+    if(c)return f?{...c,at:f.x}:c;
+    if(f)return f;
     return rest?{id:'rest',kind:'rest',x:'خد راحة قصيرة',to:Math.min(M.st.rest,t+gap)}:{id:'free',kind:'free',x:'وقت حر'};
   }
 
@@ -1675,21 +1706,23 @@ renderKPI();
     for(let n=0;n<150&&t<M.end;n++){
       const r=pick(M,t);let e;
       const ev=[M.end,...M.fixed.flatMap(f=>[f.from,f.to]),...M.items.filter(x=>!x.done).map(x=>x.from),...Object.values(M.st.snooze),M.st.rest,M.wake].filter(x=>x>t);
-      if(r.kind==='fix')e=Math.min(r.to,...M.items.filter(x=>x.kind==='pray'&&!x.done).flatMap(x=>[x.from,M.st.snooze[x.id]||0]).filter(x=>x>t));
+      if(r.kind==='fix'&&r.use)e=Math.min(r.to,...ev);
+      else if(r.kind==='fix')e=Math.min(r.to,...M.items.filter(x=>x.kind==='pray'&&!x.done).flatMap(x=>[x.from,M.st.snooze[x.id]||0]).filter(x=>x>t));
       else if(r.m){
         const started=M.st.started&&M.st.started.id===r.id;
-        e=t+(started?Math.max(5,r.m-(t-M.st.started.at)):r.m);r.done=true;
+        {const o=M.items.find(x=>x.id===r.id);if(o)o.done=true}
+        e=t+(started?Math.max(5,r.m-(t-M.st.started.at)):r.m);
         if(started)M.st.started=null;
-        if(r.focus)M.st.rest=e+M.L.rest;
+        if(r.focus&&r.m>=15)M.st.rest=e+M.L.rest;
       }else e=Math.min(...ev);
       const last=out[out.length-1];
       if(last&&last.id===r.id&&!r.m)last.b=e;else out.push({id:r.id,kind:r.kind,x:r.x,a:t,b:e});
       t=e;
     }
-    return out.filter(o=>o.kind!=='sleep'&&o.kind!=='rest'&&!(o.kind==='free'&&o.b-o.a<20));
+    return out.filter((o,i)=>o.kind!=='sleep'&&!(o.kind==='fix'&&out.findIndex(q=>q.id===o.id)<i)&&o.kind!=='rest'&&!(o.kind==='free'&&o.b-o.a<20));
   }
 
-  const ICON={pray:'🕌',fix:'📌',az:'📿',hifz:'📖',goal:'🎯',task:'✅',rest:'☕',free:'🌿',sleep:'😴'};
+  const ICON={ward:'🤲',pray:'🕌',fix:'📌',az:'📿',hifz:'📖',goal:'🎯',task:'✅',rest:'☕',free:'🌿',sleep:'😴'};
   const B=(a,t,p)=>`<button data-a="${a}"${p?' class="p"':''}>${t}</button>`;
   let lastId=null;
 
@@ -1700,13 +1733,15 @@ renderKPI();
     if(r.kind==='fix'){sub='لحد '+fmt(r.to);btn=B('skip','مش النهارده')}
     else if(r.kind==='rest')sub='لحد '+fmt(r.to)+' وبعدها نكمّل';
     else if(r.kind==='pray')btn=B('done','صلّيت ✓',1)+B('later','فكّرني بعد ١٠ دقايق');
+    else if(r.kind==='ward')btn=B('done','سمّعت، هات الجديد ✓',1)+B('again','هعيد نفس الوِرد')+B('later','بعدين');
     else if(r.kind==='az')btn=B('open','افتح الأذكار',1)+B('done','قلتها ✓')+B('later','بعدين');
     else if(r.kind==='free')sub='مفيش حاجة عليك دلوقتي، استمتع بوقتك.';
     else if(r.m){
       const step=r.kind==='goal';
-      btn=started?B('done',step?'خلّصت الخطوة ✓':'خلصت ✓',1)+(step?B('part','كفاية النهارده، هكمّلها بعدين'):'')
-        :B('start','▶ ابدأ دلوقتي',1)+B('done','خلصت ✓')+B('later','بعد ربع ساعة')+B('skip','مش النهارده');
+      btn=started?(r.pg?B('mushaf','📖 المصحف'):'')+B('done',step&&!r.rep?'خلّصت الخطوة ✓':'خلصت ✓',1)+(step&&!r.rep?B('part','كفاية النهارده، هكمّلها بعدين'):'')
+        :B('start','▶ ابدأ دلوقتي',1)+(r.pg?B('mushaf','📖 المصحف'):'')+B('done','خلصت ✓')+B('later','بعد ربع ساعة')+B('skip','مش النهارده');
       sub+=(sub?' • ':'')+(started?`بدأت من ${dur(Math.max(0,t-st.started.at))} (المدة ${dur(r.m)})`:dur(r.m));
+      if(r.at)sub+=' • وأنت في: '+r.at;
     }
     $('#now-title').textContent=ICON[r.kind]+' '+r.x;
     $('#now-sub').textContent=sub;
@@ -1746,13 +1781,15 @@ renderKPI();
     if(a==='open'){
       $('nav [data-t="azkar"]').click();$(`.az-tabs [data-az="${r.k}"]`).click();window.scrollTo(0,0);return;
     }
+    if(a==='mushaf'){openMushaf(r.pg);return}
+    if(r.kind==='ward'&&a!=='later'){advanceHifz(a==='done');renderNow();return}
     if(a==='start')st.started={id,at:t};
     if(a==='later')st.snooze={...st.snooze,[id]:t+(r.kind==='pray'?10:15)};
     if(a==='skip')st.skip={...st.skip,[id]:1};
     if(a==='done'||a==='part'){
       if(r.kind==='pray'){const d=load('done:'+day(),[0,0,0,0,0]);d[r.i]=1;save('done:'+day(),d);renderPrayers()}
       if(r.kind==='az'){save('az:'+day()+':'+r.k,AZKAR[r.k].map(()=>0));renderAzkar()}
-      if(r.kind==='hifz'){const h=getHifzToday();HF_TASKS.forEach(q=>h.c[r.i+'_'+q[0]]=true);save('hf_day:'+day(),h);renderHifz()}
+      if(r.kind==='hifz'){const h=getHifzToday();h.c[r.i]=true;save('hf_day:'+day(),h);renderHifz()}
       if(r.kind==='task'){tasks[r.i].d=day();save('tasks',tasks);renderTasks()}
       if(r.kind==='goal'){
         st.done={...st.done,[id]:1};
@@ -1762,7 +1799,7 @@ renderKPI();
           save('life',L);
         }
       }
-      if(r.focus)st.rest=t+M.L.rest;
+      if(r.focus&&r.m>=15)st.rest=t+M.L.rest;
     }
     if(a!=='start'&&st.started&&st.started.id===id)st.started=null;
     setSt(st);renderKPI();
@@ -1776,16 +1813,17 @@ renderKPI();
   };
   const chosen=el=>[...el.querySelectorAll('.on2')].map(b=>+b.dataset.d);
   const dn=d=>d.length===7?'كل يوم':DAYS.filter(x=>d.includes(x[0])).map(x=>x[1]).join(' ');
-  function formF(f){editF=f?f.id:null;$('#lf-x').value=f?f.x:'';$('#lf-a').value=f?f.a:'';$('#lf-b').value=f?f.b:'';chips($('#lf-d'),f?f.days:[0,1,2,3,4]);$('#lf-add').textContent=f?'حفظ التعديل':'إضافة الموعد'}
-  function formG(g){editG=g?g.id:null;$('#lg-x').value=g?g.x:'';$('#lg-m').value=g?g.m:30;$('#lg-w').value=g?g.w:'any';$('#lg-s').value=g?g.steps.map(s=>s.t).join('\n'):'';chips($('#lg-d'),g?g.days:[0,1,2,3,4,5,6]);$('#lg-add').textContent=g?'حفظ التعديل':'إضافة الهدف'}
+  function formF(f){editF=f?f.id:null;$('#lf-x').value=f?f.x:'';$('#lf-a').value=f?f.a:'';$('#lf-b').value=f?f.b:'';$('#lf-u').value=f&&f.use||'';chips($('#lf-d'),f?f.days:[0,1,2,3,4]);$('#lf-add').textContent=f?'حفظ التعديل':'إضافة الموعد'}
+  function formG(g){editG=g?g.id:null;$('#lg-x').value=g?g.x:'';$('#lg-m').value=g?g.m:30;$('#lg-w').value=g?g.w:'any';$('#lg-rep').checked=!!(g&&g.rep);$('#lg-s').value=g?g.steps.map(s=>s.t).join('\n'):'';chips($('#lg-d'),g?g.days:[0,1,2,3,4,5,6]);$('#lg-add').textContent=g?'حفظ التعديل':'إضافة الهدف'}
   function renderLife(){
     const L=life();
     $('#lf-wake').value=L.wake;$('#lf-sleep').value=L.sleep;$('#lf-rest').value=L.rest;$('#lf-notif').checked=L.notif;
-    const row=(x,s,i)=>`<div class="hf-row"><span><b>${esc(x)}</b><br><span class="mu">${s}</span></span><span style="white-space:nowrap"><button data-e="${i}">تعديل</button> <button class="del" data-r="${i}" aria-label="حذف">✕</button></span></div>`;
+    const row=(x,s,i,g)=>`<div class="hf-row"><span><b>${esc(x)}</b><br><span class="mu">${s}</span></span><span style="white-space:nowrap">${g?`<button data-o="${i}">${g.off?'▶ شغّله':'إيقاف'}</button> `:''}<button data-e="${i}">تعديل</button> <button class="del" data-r="${i}" aria-label="حذف">✕</button></span></div>`;
     $('#lf-list').innerHTML=L.fixed.map((f,i)=>row(f.x,`${fmt(mins(f.a))} – ${fmt(mins(f.b))} • ${dn(f.days)}`,i)).join('');
     $('#lg-list').innerHTML=L.goals.map((g,i)=>{
-      const k=g.steps.filter(s=>s.d).length,fin=g.steps.length?k===g.steps.length:g.d;
-      return row(g.x,(fin?'🎉 خلص • ':g.steps.length?`${toAr(k)} من ${toAr(g.steps.length)} خطوات • `:'')+`${dur(g.m)} • ${dn(g.days)}`,i)}).join('');
+      const k=g.steps.filter(s=>s.d).length,fin=g.steps.length?k===g.steps.length:g.d&&!g.rep;
+      return row(g.x,(g.off?'⏸ مؤجل • ':'')+(fin?'🎉 خلص • ':g.steps.length?`${toAr(k)} من ${toAr(g.steps.length)} خطوات • `:'')+`${dur(g.m)} • ${dn(g.days)}`,i,g)}).join('');
+    $('#lg-list').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const N=life(),g=N.goals[b.dataset.o];g.off=!g.off;save('life',N);renderLife();renderNow()});
     [['#lf-list','fixed',formF],['#lg-list','goals',formG]].forEach(([q,k,form])=>{
       $(q).querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(life()[k][b.dataset.e]));
       $(q).querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
@@ -1798,14 +1836,14 @@ renderKPI();
   const say=m=>{$('#life-msg').textContent=m};
   function put(k,id,o){const L=life(),i=L[k].findIndex(x=>x.id===id);if(i<0)L[k].push(o);else L[k][i]=o;save('life',L);say('اتحفظ ✓');renderLife();renderNow()}
   $('#lf-add').onclick=()=>{
-    const o={id:editF||uid(),x:$('#lf-x').value.trim(),a:$('#lf-a').value,b:$('#lf-b').value,days:chosen($('#lf-d'))};
+    const o={id:editF||uid(),x:$('#lf-x').value.trim(),a:$('#lf-a').value,b:$('#lf-b').value,use:$('#lf-u').value,days:chosen($('#lf-d'))};
     if(!o.x||!o.a||!o.b||o.a===o.b||!o.days.length){say('كمّل اسم الموعد ووقته وأيامه');return}
     put('fixed',editF,o);formF(null);
   };
   $('#lg-add').onclick=()=>{
     const old=life().goals.find(g=>g.id===editG);
     const steps=$('#lg-s').value.split('\n').map(x=>x.trim()).filter(Boolean).map(t=>({t,d:((old&&old.steps.find(s=>s.t===t))||{}).d||''}));
-    const o={id:editG||uid(),x:$('#lg-x').value.trim(),m:Math.min(240,Math.max(5,+$('#lg-m').value||30)),w:$('#lg-w').value,days:chosen($('#lg-d')),steps,d:(old&&old.d)||''};
+    const o={id:editG||uid(),x:$('#lg-x').value.trim(),m:Math.min(240,Math.max(5,+$('#lg-m').value||30)),w:$('#lg-w').value,rep:$('#lg-rep').checked,off:!!(old&&old.off),days:chosen($('#lg-d')),steps,d:(old&&old.d)||''};
     if(!o.x||!o.days.length){say('اكتب اسم الهدف واختار أيامه');return}
     put('goals',editG,o);formG(null);
   };
@@ -1835,7 +1873,11 @@ renderKPI();
   $('#bk-in').onclick=()=>$('#bk-file').click();
   $('#bk-file').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
-    let j;try{j=JSON.parse(await f.text());if(j.app!=='masaedi'||!j.data||!Object.values(j.data).every(v=>typeof v==='string'))throw 0}catch(x){say('الملف ده مش نسخة احتياطية من مساعدي');return}
+    let j;try{j=JSON.parse(await f.text());if(j.app==='masaedi-plan'&&j.life&&Array.isArray(j.life.goals)&&Array.isArray(j.life.fixed)){
+      if(!confirm('هنحط الخطة دي مكان مواعيدك وأهدافك وخطة حفظك الحالية. صلواتك وأذكارك ومهامك زي ما هي. نكمّل؟'))return;
+      save('life',{...life(),...j.life});if(j.hf_plan)save('hf_plan',{...j.hf_plan,at:hfKey(1)});location.reload();return;
+    }
+    if(j.app!=='masaedi'||!j.data||!Object.values(j.data).every(v=>typeof v==='string'))throw 0}catch(x){say('الملف ده مش نسخة احتياطية ولا خطة من مساعدي');return}
     if(!confirm('هنستبدل بياناتك الحالية بالنسخة دي. نكمّل؟'))return;
     localStorage.clear();Object.keys(j.data).forEach(k=>localStorage.setItem(k,j.data[k]));location.reload();
   };
@@ -1949,7 +1991,7 @@ renderKPI();
     if(/حفظ|ماضي|سور|صفح|مراجع|قران|قرآن/.test(s)){
       const p=getHifzPlan();
       if(!p)return 'لسه معملتش خطة حفظ، ادخل تبويب "الحفظ" وحدد خطتك.';
-      return `الحفظ الجديد: ${sname(p.newS)}. التصاعدي من ${sname(p.asc.a)} إلى ${sname(p.asc.b)}، والتنازلي من ${sname(p.desc.a)} إلى ${sname(p.desc.b)}. أنجزت ${toAr(sc.hfPct)}% من مهام النهارده.`;
+      return `وِرد الحلقة: الجديد ${sname(p.n.s)} ${hfPages(p.n)}، والتنازلي ${sname(p.d)}، والتصاعدي ${hfRange(p.a.a,p.a.b)}. أنجزت ${toAr(sc.hfPct)}% من مهام النهارده.`;
     }
     if(/أد|ادي|انجاز|kpi|خلصت|عملت|يوم|نسب/.test(s)){
       return `إنجازك النهارده ${toAr(sc.total)}%: صلوات (${toAr(sc.prDone)}/٥)، أذكار (${toAr(sc.azPct)}%)، وحفظ وماضي (${toAr(sc.hfPct)}%). `+(sc.total>=80?'عاش يا بطل، ممتاز جداً!':sc.total>=45?'تقدّم حلو، كمّل اللي فاضل!':'لسه في وقت، ابدأ دلوقتي بحاجة بسيطة.');
