@@ -322,7 +322,7 @@ body.fsm .ln{line-height:1.85}
 </style>
 </head>
 <body>
-<header><span>مساعدي</span></header>
+<header><span>مساعدي</span><span class="mu" style="font-weight:400">إصدار ١٨</span></header>
 
 <section class="tab on" id="t-day">
   <div class="card now-card">
@@ -332,7 +332,7 @@ body.fsm .ln{line-height:1.85}
     <div class="now-btns" id="now-btns"></div>
     <div class="mu" id="now-next" style="margin-top:8px"></div>
     <div id="now-plan" style="display:none;margin-top:8px"></div>
-    <div class="now-btns now-foot"><button id="now-more">باقي اليوم</button><button id="life-open">مواعيدي وأهدافي</button></div>
+    <div class="now-btns now-foot"><button id="now-more">باقي اليوم</button><button id="life-open" class="p">🧭 مواعيدي وأهدافي</button></div>
   </div>
   <div class="card">
     <div class="mu">الصلاة القادمة</div>
@@ -647,7 +647,7 @@ body.fsm .ln{line-height:1.85}
       <label class="full"><span>أو الصق نص الخطة هنا</span><textarea id="bk-txt" rows="3" dir="ltr"></textarea></label>
       <button class="p full" id="bk-paste">تشغيل الخطة الملصوقة</button>
     </div>
-    <div class="mu" style="text-align:center;margin-top:12px">إصدار ١٧</div>
+    <div class="mu" style="text-align:center;margin-top:12px">إصدار ١٨</div>
   </div>
 </div>
 
@@ -1755,7 +1755,6 @@ renderKPI();
     const nx=plan.filter(o=>o.id!==r.id&&o.kind!=='free')[0];
     $('#now-next').textContent=nx?`بعدها: ${nx.x} (${fmt(nx.a)})`:'';
     $('#now-plan').innerHTML=plan.map(o=>`<div class="hf-row"><span>${ICON[o.kind]} ${esc(o.x)}</span><span class="mu">${fmt(o.a)}</span></div>`).join('')||'<div class="mu">مفيش حاجة باقية النهارده</div>';
-    $('#life-open').textContent=load('life',null)?'مواعيدي وأهدافي':'عرّفني على مواعيدك وأهدافك';
     if(r.id!==lastId){
       const first=lastId===null;lastId=r.id;
       if(!first&&!['free','sleep'].includes(r.kind)){
