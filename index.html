@@ -319,10 +319,22 @@ body.fsm .ln{line-height:1.85}
 .day-chips button{flex:1;padding:8px 0;min-height:40px}
 .hf-form textarea{font:inherit;font-size:13px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px}
 #life-modal .sheet>.hf-form>b{border-top:1px solid var(--bd);padding-top:12px;margin-top:12px}
+.td-row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding:8px 0;min-height:48px}
+.td-row input{flex:none;margin:0}
+.td-row button{flex:none;font-size:13px}
+.td-ic{flex:none;width:24px;text-align:center}
+.td-x{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.td-t{white-space:nowrap}
+.td-row.cur{background:var(--gold-soft);border-radius:10px;padding:8px}
+.td-row.done{opacity:.65}
+.td-row.done b{text-decoration:line-through;font-weight:400}
+.td-h{margin:14px 0 4px;font-weight:700}
+.set-menu{display:grid;gap:8px}
+.set-menu button{text-align:start;padding:12px;line-height:1.6}
 </style>
 </head>
 <body>
-<header><span>مساعدي</span><span class="mu" style="font-weight:400">إصدار ١٨</span></header>
+<header><span>مساعدي</span><button id="gear" style="font-size:14px;min-height:42px;background:var(--card)">⚙️ الإعدادات</button></header>
 
 <section class="tab on" id="t-day">
   <div class="card now-card">
@@ -331,8 +343,24 @@ body.fsm .ln{line-height:1.85}
     <div class="mu" id="now-sub"></div>
     <div class="now-btns" id="now-btns"></div>
     <div class="mu" id="now-next" style="margin-top:8px"></div>
-    <div id="now-plan" style="display:none;margin-top:8px"></div>
-    <div class="now-btns now-foot"><button id="now-more">باقي اليوم</button><button id="life-open" class="p">🧭 مواعيدي وأهدافي</button></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">عليا النهارده</h3><span class="mu" id="td-count"></span></div>
+    <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="td-bar" style="width:0%"></div></div>
+    <div class="hf-status" id="td-hint" style="display:none">لسه ماحطيتش مواعيدك وأهدافك. دوس «⚙️ الإعدادات» فوق، وبعدها «مواعيدي وأهدافي».</div>
+    <div class="hf-status" id="td-loc" style="display:none">الصلوات مش في القايمة لأن مواقيتها لسه ماوصلتش. اسمح بالموقع من «⚙️ الإعدادات» ثم «تحديث الموقع».</div>
+    <div id="td-list" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="tab" id="t-set">
+  <div class="card">
+    <h3>ضيف وعدّل</h3>
+    <div class="set-menu">
+      <button id="life-open">🧭 مواعيدي وأهدافي<br><span class="mu">الشغل والطريق، والأهداف وخطواتها، والنسخة الاحتياطية</span></button>
+      <button id="set-hifz">📖 ورد الحفظ والحلقة<br><span class="mu">الجديد والماضي ومواعيد الجلسات</span></button>
+      <button id="set-tasks">✅ المهام<br><span class="mu">إضافة وحذف</span></button>
+    </div>
   </div>
   <div class="card">
     <div class="mu">الصلاة القادمة</div>
@@ -647,7 +675,7 @@ body.fsm .ln{line-height:1.85}
       <label class="full"><span>أو الصق نص الخطة هنا</span><textarea id="bk-txt" rows="3" dir="ltr"></textarea></label>
       <button class="p full" id="bk-paste">تشغيل الخطة الملصوقة</button>
     </div>
-    <div class="mu" style="text-align:center;margin-top:12px">إصدار ١٨</div>
+    <div class="mu" style="text-align:center;margin-top:12px">إصدار ١٩</div>
   </div>
 </div>
 
@@ -1640,11 +1668,11 @@ renderKPI();
 
   // كل ما يخص اليوم في صورة واحدة يعتمد عليها الاختيار والجدول
   function model(){
-    const L=life(),st=getSt(),wd=new Date().getDay(),items=[],fixed=[];
+    const L=life(),st=getSt(),wd=new Date().getDay(),items=[],fixed=[],offs=[];
     const wake=mins(L.wake),s0=mins(L.sleep),sl=s0<=wake?s0+1440:s0,end=Math.min(sl,1440);
     const T=k=>times?mins(times[k]):null;
     L.fixed.forEach(f=>{
-      if(st.skip['f'+f.id])return;
+      if(st.skip['f'+f.id]){offs.push({id:'f'+f.id,kind:'fix',x:f.x});return}
       const a=mins(f.a),b=mins(f.b),o={id:'f'+f.id,kind:'fix',x:f.x,use:f.use||''};
       if(b>a){if(f.days.includes(wd))fixed.push({...o,from:a,to:b})}
       else{
@@ -1671,11 +1699,12 @@ renderKPI();
     const W={any:wake,m:wake,a:720,e:1080,work:wake,r1:wake,r2:720};
     L.goals.forEach((g,i)=>{
       const k=g.steps.findIndex(s=>!s.d);
-      if(g.off||!g.days.includes(wd)||(g.steps.length?k<0:g.d&&!g.rep))return;
-      items.push({id:'g'+g.id,kind:'goal',g:g.id,w:g.w,rep:g.rep,x:g.steps.length?g.steps[k].t:g.x,sub:g.steps.length?`هدف: ${g.x} (خطوة ${toAr(k+1)} من ${toAr(g.steps.length)})`:g.rep?'عادة متكررة':'هدف',from:Math.max(wake,W[g.w]),to:g.w==='r1'?720:end,m:g.m,pri:3+i,focus:1,done:!!st.done['g'+g.id]});
+      if(g.off||!g.days.includes(wd)||(!st.done['g'+g.id]&&(g.steps.length?k<0:g.d&&!g.rep)))return;
+      const fin=st.done['g'+g.id]===2?g.steps.map(s=>s.d).lastIndexOf(day()):-1,j=fin>=0?fin:k<0?g.steps.length-1:k;
+      items.push({id:'g'+g.id,kind:'goal',g:g.id,w:g.w,rep:g.rep,x:g.steps.length?g.steps[j].t:g.x,sub:g.steps.length?`هدف: ${g.x} (خطوة ${toAr(j+1)} من ${toAr(g.steps.length)})`:g.rep?'عادة متكررة':'هدف',from:Math.max(wake,W[g.w]),to:g.w==='r1'?720:end,m:g.m,pri:3+i,focus:1,done:!!st.done['g'+g.id]});
     });
     tasks.forEach((t,i)=>items.push({id:'t'+t.x,kind:'task',i,x:t.x,sub:'من قائمة المهام',from:wake,to:end,m:15,pri:100+i,done:t.d===day()}));
-    return {L,st,items:items.filter(x=>!st.skip[x.id]),fixed,wake,sl,end};
+    return {L,st,items:items.filter(x=>!st.skip[x.id]),skipped:items.concat(offs).filter(x=>st.skip[x.id]),fixed,wake,sl,end};
   }
 
   const open=(M,x,t)=>!x.done&&x.from<=t&&t<x.to&&!(M.st.snooze[x.id]>t);
@@ -1699,8 +1728,8 @@ renderKPI();
     const s=M.st.started&&M.items.find(x=>x.id===M.st.started.id&&!x.done&&fits(x,f)&&!(M.st.snooze[x.id]>t));
     if(s)return s;
     const gap=Math.min(nextHard(M,t),f?f.to:1440)-t,rest=M.st.rest>t;
-    const c=M.items.filter(x=>x.kind!=='pray'&&open(M,x,t)&&fits(x,f)&&(x.kind==='az'||(x.m<=gap&&!rest))).sort((a,b)=>a.pri-b.pri||a.from-b.from)[0];
-    if(c)return f?{...c,at:f.x}:c;
+    const c=M.items.filter(x=>x.kind!=='pray'&&open(M,x,t)&&fits(x,f)&&(x.kind==='az'||((x.m<=gap||(f&&f.use==='road'&&x.kind==='goal'&&gap>=15))&&!rest))).sort((a,b)=>a.pri-b.pri||a.from-b.from)[0];
+    if(c)return f?{...c,at:f.x,m:c.kind==='goal'?Math.min(c.m,gap):c.m}:c;
     if(f)return f;
     return rest?{id:'rest',kind:'rest',x:'خد راحة قصيرة',to:Math.min(M.st.rest,t+gap)}:{id:'free',kind:'free',x:'وقت حر'};
   }
@@ -1754,7 +1783,7 @@ renderKPI();
     $('#now-btns').querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a,r.id));
     const nx=plan.filter(o=>o.id!==r.id&&o.kind!=='free')[0];
     $('#now-next').textContent=nx?`بعدها: ${nx.x} (${fmt(nx.a)})`:'';
-    $('#now-plan').innerHTML=plan.map(o=>`<div class="hf-row"><span>${ICON[o.kind]} ${esc(o.x)}</span><span class="mu">${fmt(o.a)}</span></div>`).join('')||'<div class="mu">مفيش حاجة باقية النهارده</div>';
+    renderToday(M,plan,t,r.id);
     if(r.id!==lastId){
       const first=lastId===null;lastId=r.id;
       if(!first&&!['free','sleep'].includes(r.kind)){
@@ -1796,7 +1825,7 @@ renderKPI();
       if(r.kind==='hifz'){const h=getHifzToday();h.c[r.i]=true;save('hf_day:'+day(),h);renderHifz()}
       if(r.kind==='task'){tasks[r.i].d=day();save('tasks',tasks);renderTasks()}
       if(r.kind==='goal'){
-        st.done={...st.done,[id]:1};
+        st.done={...st.done,[id]:a==='done'?2:1};
         if(a==='done'){
           const L=life(),g=L.goals.find(x=>x.id===r.g),s=g.steps.find(x=>!x.d);
           if(s)s.d=day();else g.d=day();
@@ -1808,6 +1837,58 @@ renderKPI();
     if(a!=='start'&&st.started&&st.started.id===id)st.started=null;
     setSt(st);renderKPI();
   }
+
+  // ---------- قايمة «عليا النهارده» ----------
+  function renderToday(M,plan,t,cur){
+    const row=(x,time,cls)=>`<label class="td-row ${cls||''}">${x.kind==='fix'||x.kind==='ward'?`<span class="td-ic">${ICON[x.kind]}</span>`:`<input type="checkbox" data-c="${esc(x.id)}" ${x.done?'checked':''}>`}<span class="td-x"><b>${esc(x.x)}</b>${x.sub?`<br><span class="mu">${esc(x.sub)}</span>`:''}</span><span class="mu td-t">${time}</span></label>`;
+    const h=x=>`<div class="mu td-h">${x}</div>`,seen={},left=[];
+    plan.forEach(o=>{
+      const x=M.items.concat(M.fixed).find(x=>x.id===o.id);
+      if(x&&!seen[o.id]){seen[o.id]=1;left.push(row(x,fmt(o.a),o.id===cur?'cur':''))}
+    });
+    const todo=M.items.filter(x=>!x.done&&!seen[x.id]),late=todo.filter(x=>x.kind==='pray'&&x.to<=t),rest=todo.filter(x=>!late.includes(x));
+    const all=M.items.filter(x=>x.kind!=='ward'),done=all.filter(x=>x.done);
+    $('#td-count').textContent=`${toAr(done.length)} من ${toAr(all.length)}`;
+    $('#td-bar').style.width=(all.length?done.length/all.length*100:0)+'%';
+    $('#td-list').innerHTML=(late.length?h('صلوات وقتها عدّى، علّم عليها لو صلّيتها')+late.map(x=>row(x,fmt(x.from))).join('')+(left.length?h('اللي جاي'):''):'')
+      +(left.join('')||(todo.length?'':'<div class="mu" style="padding:12px 0">خلصت كل اللي عليك النهارده، ما شاء الله 🤲</div>'))
+      +(rest.length?h('لسه باقي')+rest.map(x=>row(x,'')).join(''):'')
+      +(done.length?h('خلصت ✓')+done.map(x=>row(x,'','done')).join(''):'')
+      +(M.skipped.length?h('مش النهارده')+M.skipped.map(x=>`<div class="td-row done"><span class="td-ic">${ICON[x.kind]}</span><span class="td-x">${esc(x.x)}</span><button data-u="${esc(x.id)}">رجّعها</button></div>`).join(''):'');
+    $('#td-hint').style.display=M.L.fixed.length||M.L.goals.length?'none':'block';
+    $('#td-loc').style.display=times?'none':'block';
+    $('#td-list').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>c.checked?act('done',c.dataset.c):undo(c.dataset.c));
+    $('#td-list').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const s=getSt();delete s.skip[b.dataset.u];setSt(s);renderNow()});
+  }
+  function undo(id){
+    if(rollDay()){renderNow();return}
+    const M=model(),st=M.st,r=M.items.find(x=>x.id===id);if(!r)return;
+    if(r.kind==='pray'){const d=load('done:'+day(),[0,0,0,0,0]);d[r.i]=0;save('done:'+day(),d);renderPrayers()}
+    if(r.kind==='az'){localStorage.removeItem('az:'+day()+':'+r.k);renderAzkar()}
+    if(r.kind==='hifz'){const h=getHifzToday();h.c[r.i]=false;save('hf_day:'+day(),h);renderHifz()}
+    if(r.kind==='task'){tasks[r.i].d='';save('tasks',tasks);renderTasks()}
+    if(r.kind==='goal'){
+      const L=life(),g=L.goals.find(x=>x.id===r.g),s=g.steps.filter(x=>x.d===day()).pop();
+      if(st.done[id]===2){if(s)s.d='';else g.d=''}
+      delete st.done[id];save('life',L);
+    }
+    setSt(st);renderKPI();
+  }
+
+  // ---------- زرار الإعدادات ----------
+  const tabTo=n=>$(`nav [data-t="${n}"]`).click();
+  function showSet(on){
+    if(!on){tabTo('day');window.scrollTo(0,0);return}
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-set'));
+    renderKPI();renderFasting();gear();window.scrollTo(0,0);
+  }
+  const inSet=()=>$('#t-set').classList.contains('on');
+  function gear(){$('#gear').textContent=inSet()?'✕ رجوع':'⚙️ الإعدادات'}
+  $('#gear').onclick=()=>showSet(!inSet());
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',gear));
+  $('#set-hifz').onclick=()=>{tabTo('hifz');if(getHifzPlan())$('#hf-edit-btn').click();window.scrollTo(0,0)};
+  $('#set-tasks').onclick=()=>{tabTo('tasks');window.scrollTo(0,0)};
 
   // ---------- شاشة المواعيد والأهداف ----------
   let editF=null,editG=null;
@@ -1866,7 +1947,6 @@ renderKPI();
   const close=()=>{if(!load('life',null))save('life',life());$('#life-modal').classList.remove('open');renderNow()};
   $('#life-close').onclick=close;
   $('#life-modal').onclick=e=>{if(e.target===$('#life-modal'))close()};
-  $('#now-more').onclick=()=>{const p=$('#now-plan'),o=p.style.display==='none';p.style.display=o?'block':'none';$('#now-more').textContent=o?'إخفاء باقي اليوم':'باقي اليوم'};
 
   // ---------- النسخة الاحتياطية ----------
   $('#bk-out').onclick=()=>{
