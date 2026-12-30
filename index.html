@@ -331,6 +331,8 @@ body.fsm .ln{line-height:1.85}
 .td-h{margin:14px 0 4px;font-weight:700}
 .set-menu{display:grid;gap:8px}
 .set-menu button{text-align:start;padding:12px;line-height:1.6}
+body.home nav{display:none}
+body.home{padding-bottom:24px}
 </style>
 </head>
 <body>
@@ -355,9 +357,11 @@ body.fsm .ln{line-height:1.85}
 
 <section class="tab" id="t-set">
   <div class="card">
-    <h3>ضيف وعدّل</h3>
+    <h3>كل حاجة هنا</h3>
     <div class="set-menu">
       <button id="life-open">🧭 مواعيدي وأهدافي<br><span class="mu">الشغل والطريق، والأهداف وخطواتها، والنسخة الاحتياطية</span></button>
+      <button data-go="quran">📗 المصحف<br><span class="mu">قراءة واستماع وتفسير</span></button>
+      <button data-go="azkar">📿 الأذكار<br><span class="mu">الصباح والمساء والنوم</span></button>
       <button id="set-hifz">📖 ورد الحفظ والحلقة<br><span class="mu">الجديد والماضي ومواعيد الجلسات</span></button>
       <button id="set-tasks">✅ المهام<br><span class="mu">إضافة وحذف</span></button>
     </div>
@@ -675,7 +679,7 @@ body.fsm .ln{line-height:1.85}
       <label class="full"><span>أو الصق نص الخطة هنا</span><textarea id="bk-txt" rows="3" dir="ltr"></textarea></label>
       <button class="p full" id="bk-paste">تشغيل الخطة الملصوقة</button>
     </div>
-    <div class="mu" style="text-align:center;margin-top:12px">إصدار ١٩</div>
+    <div class="mu" style="text-align:center;margin-top:12px">إصدار ٢٠</div>
   </div>
 </div>
 
@@ -1884,10 +1888,15 @@ renderKPI();
     renderKPI();renderFasting();gear();window.scrollTo(0,0);
   }
   const inSet=()=>$('#t-set').classList.contains('on');
-  function gear(){$('#gear').textContent=inSet()?'✕ رجوع':'⚙️ الإعدادات'}
+  function gear(){
+    $('#gear').textContent=inSet()?'✕ رجوع':'⚙️ الإعدادات';
+    document.body.classList.toggle('home',$('#t-day').classList.contains('on'));
+  }
+  gear();
   $('#gear').onclick=()=>showSet(!inSet());
   document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',gear));
   $('#set-hifz').onclick=()=>{tabTo('hifz');if(getHifzPlan())$('#hf-edit-btn').click();window.scrollTo(0,0)};
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tabTo(b.dataset.go);window.scrollTo(0,0)});
   $('#set-tasks').onclick=()=>{tabTo('tasks');window.scrollTo(0,0)};
 
   // ---------- شاشة المواعيد والأهداف ----------
