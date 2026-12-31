@@ -354,7 +354,7 @@ body.home #now-next{border-top:1px solid var(--bd);padding-top:12px;margin-top:1
     <div class="now-btns" id="now-btns"></div>
     <div class="mu" id="now-next" style="margin-top:8px"></div>
   </div>
-  <div class="hf-status home-note" id="td-hint" style="display:none">لسه ماحطيتش مواعيدك وأهدافك. دوس «⚙️ الإعدادات» فوق، وبعدها «مواعيدي وأهدافي».</div>
+  <div class="hf-status home-note" id="td-hint" style="display:none">لسه ماحطيتش مواعيدك وأهدافك. دوس «⚙️ الإعدادات» فوق، وبعدها «مواعيدي وأهدافي».<button id="hint-paste" class="p" style="display:block;width:100%;min-height:48px;margin-top:10px">📋 عندي خطة جاهزة، هلصقها</button></div>
   <div class="hf-status home-note" id="td-loc" style="display:none">الصلوات مش ظاهرة لأن مواقيتها لسه ماوصلتش. اسمح بالموقع من «⚙️ الإعدادات» ثم «تحديث الموقع».</div>
 </section>
 
@@ -687,7 +687,7 @@ body.home #now-next{border-top:1px solid var(--bd);padding-top:12px;margin-top:1
       <label class="full"><span>أو الصق نص الخطة هنا</span><textarea id="bk-txt" rows="3" dir="ltr"></textarea></label>
       <button class="p full" id="bk-paste">تشغيل الخطة الملصوقة</button>
     </div>
-    <div class="mu" style="text-align:center;margin-top:12px">إصدار ٢١</div>
+    <div class="mu" style="text-align:center;margin-top:12px">إصدار ٢٢</div>
   </div>
 </div>
 
@@ -1990,6 +1990,11 @@ renderKPI();
     const f=e.target.files[0];if(!f)return;
     let t='';try{t=await f.text()}catch(x){alert('الموبايل ماقدرش يفتح الملف. جرّب تلصق النص بدل الملف.')}
     e.target.value='';if(t)restore(t);
+  };
+  $('#hint-paste').onclick=async()=>{
+    let t='';try{t=await navigator.clipboard.readText()}catch(x){}
+    if(t.includes('masaedi-plan')){restore(t);return}
+    $('#life-open').click();$('#bk-txt').scrollIntoView({block:'center'});$('#bk-txt').focus();
   };
   $('#bk-paste').onclick=()=>restore($('#bk-txt').value);
 
