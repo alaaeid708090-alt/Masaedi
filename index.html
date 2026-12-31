@@ -333,6 +333,14 @@ body.fsm .ln{line-height:1.85}
 .set-menu button{text-align:start;padding:12px;line-height:1.6}
 body.home nav{display:none}
 body.home{padding-bottom:24px}
+.home-note{margin:10px 12px}
+body.home .now-card{padding:24px 18px;margin-top:6vh}
+body.home .now-t{font-size:28px;margin:10px 0}
+body.home #now-sub{font-size:15px;line-height:1.7}
+body.home #now-btns{margin-top:18px}
+body.home #now-btns button{min-height:50px;font-size:16px;flex:1 1 40%}
+body.home #now-btns button.p{flex-basis:100%}
+body.home #now-next{border-top:1px solid var(--bd);padding-top:12px;margin-top:18px!important;font-size:14px}
 </style>
 </head>
 <body>
@@ -346,13 +354,8 @@ body.home{padding-bottom:24px}
     <div class="now-btns" id="now-btns"></div>
     <div class="mu" id="now-next" style="margin-top:8px"></div>
   </div>
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">عليا النهارده</h3><span class="mu" id="td-count"></span></div>
-    <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="td-bar" style="width:0%"></div></div>
-    <div class="hf-status" id="td-hint" style="display:none">لسه ماحطيتش مواعيدك وأهدافك. دوس «⚙️ الإعدادات» فوق، وبعدها «مواعيدي وأهدافي».</div>
-    <div class="hf-status" id="td-loc" style="display:none">الصلوات مش في القايمة لأن مواقيتها لسه ماوصلتش. اسمح بالموقع من «⚙️ الإعدادات» ثم «تحديث الموقع».</div>
-    <div id="td-list" style="margin-top:8px"></div>
-  </div>
+  <div class="hf-status home-note" id="td-hint" style="display:none">لسه ماحطيتش مواعيدك وأهدافك. دوس «⚙️ الإعدادات» فوق، وبعدها «مواعيدي وأهدافي».</div>
+  <div class="hf-status home-note" id="td-loc" style="display:none">الصلوات مش ظاهرة لأن مواقيتها لسه ماوصلتش. اسمح بالموقع من «⚙️ الإعدادات» ثم «تحديث الموقع».</div>
 </section>
 
 <section class="tab" id="t-set">
@@ -365,6 +368,11 @@ body.home{padding-bottom:24px}
       <button id="set-hifz">📖 ورد الحفظ والحلقة<br><span class="mu">الجديد والماضي ومواعيد الجلسات</span></button>
       <button id="set-tasks">✅ المهام<br><span class="mu">إضافة وحذف</span></button>
     </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">عليا النهارده</h3><span class="mu" id="td-count"></span></div>
+    <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="td-bar" style="width:0%"></div></div>
+    <div id="td-list" style="margin-top:8px"></div>
   </div>
   <div class="card">
     <div class="mu">الصلاة القادمة</div>
@@ -679,7 +687,7 @@ body.home{padding-bottom:24px}
       <label class="full"><span>أو الصق نص الخطة هنا</span><textarea id="bk-txt" rows="3" dir="ltr"></textarea></label>
       <button class="p full" id="bk-paste">تشغيل الخطة الملصوقة</button>
     </div>
-    <div class="mu" style="text-align:center;margin-top:12px">إصدار ٢٠</div>
+    <div class="mu" style="text-align:center;margin-top:12px">إصدار ٢١</div>
   </div>
 </div>
 
@@ -1791,7 +1799,7 @@ renderKPI();
     if(r.id!==lastId){
       const first=lastId===null;lastId=r.id;
       if(!first&&!['free','sleep'].includes(r.kind)){
-        if(window.buddyReact)window.buddyReact(window.nowMsg());
+        if(window.buddyReact&&!document.body.classList.contains('home'))window.buddyReact(window.nowMsg());
         if(M.L.notif&&document.hidden)notify(r,sub);
       }
     }
@@ -2139,7 +2147,7 @@ renderKPI();
     if(modal&&!modal.classList.contains('open'))showCloud(msg, 5500);
   };
 
-  setTimeout(()=>showCloud(window.nowMsg(), 8000), 2200);
+  setTimeout(()=>{if(!document.body.classList.contains('home'))showCloud(window.nowMsg(), 8000)}, 2200);
   setInterval(()=>{
     if(!modal.classList.contains('open'))showCloud(smartTip(), 9000);
   }, 180000);
